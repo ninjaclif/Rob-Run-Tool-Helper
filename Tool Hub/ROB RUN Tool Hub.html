@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROB RUN Tool Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a crew's pocket gadget — terse, quick, readable at a glance mid-game.
+   IDEA: a getaway car's dash: gauges you check at a red light.
+   PICTURE: each tool is the picture — big live readouts (last spin, countdown rings, years earned).
+   COLOUR and TYPE: asphalt night ground, desert-sand support, siren-red accent; felt green for the wheel and plants. Barlow Condensed + Barlow.
+   LAYOUT: sticky tab bar, one column of tool content, cards stack on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe6,#14151a);--card:light-dark(#fffaf2,#1e2027);--line:light-dark(#e2d8c6,#2d3039);
+--ink:light-dark(#1b1a17,#efe9df);--mute:light-dark(#6d665a,#9b958a);
+--sand:light-dark(#c8913f,#e0a955);--red:#d23a2f;--blk:light-dark(#22232a,#3a3c46);--felt:#1f7a4d;--due:light-dark(#1f7a4d,#3fbf7f);--blue:#3b82c4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.tab{font-family:"Barlow Condensed",Impact,sans-serif}
+header{padding:18px max(4vw,14px) 6px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:800}
+h1 span{color:var(--sand)}
+.sync{font-size:13px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,10px)}
+.tab{flex:none;border:0;background:none;color:var(--mute);font-size:20px;font-weight:600;padding:8px 14px;min-height:44px;border-radius:10px;cursor:pointer;position:relative}
+.tab[aria-selected=true]{color:var(--ink);background:var(--card)}
+.tab .dot{position:absolute;top:8px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--due)}
+main{padding:16px max(4vw,14px) 60px;max-width:960px;margin:auto}
+h2{font-size:28px;margin:4px 0 10px;line-height:1.1}
+h3{font-size:20px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--sand);color:#1b1a17;border-color:transparent}
+button.warn{color:var(--red)}
+button.sm{min-height:36px;padding:0 12px;font-size:15px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--sand)}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+label.ck{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink);min-height:44px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* roulette */
+.last{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ball{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font:800 56px "Barlow Condensed",sans-serif;color:#fff;background:var(--blk);box-shadow:inset 0 -8px 0 rgba(0,0,0,.25)}
+.ball.r{background:var(--red)}.ball.g{background:var(--felt)}.ball.e{background:var(--line);color:var(--mute);font-size:22px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-weight:600;font-size:15px;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.pad{display:grid;grid-template-columns:44px repeat(12,minmax(0,1fr));gap:4px;margin-top:4px}
+.pad button{padding:0;min-height:46px;border:0;color:#fff;font:800 19px "Barlow Condensed",sans-serif;border-radius:8px;background:var(--blk)}
+.pad .r{background:var(--red)}.pad .z{background:var(--felt);grid-row:span 3}
+.pad button:active{transform:scale(.94)}
+.strip{display:flex;gap:5px;overflow-x:auto;padding:4px 0}
+.chip{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 17px "Barlow Condensed",sans-serif;background:var(--blk)}
+.chip.r{background:var(--red)}.chip.g{background:var(--felt)}
+.hc{display:flex;flex-wrap:wrap;gap:8px}
+.hc .item{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mute)}
+.hot h3{color:var(--red)}.cold h3{color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--sand);margin-top:2px}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.meter>div{height:100%;background:var(--sand)}
+.tier{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.tl{font:600 15px "Barlow Condensed",sans-serif;color:var(--mute);padding-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.tile{display:grid;gap:1px;text-align:left;padding:7px 10px;min-height:54px;border-radius:10px;font-size:14px;line-height:1.25}
+.tile .tn{font-weight:600}.tile .tc{font-size:13px;color:var(--mute)}.tile .ty{font-size:12px;color:var(--red);font-weight:600}.tile .ty.met{color:var(--due)}
+.tile.done{background:var(--felt);border-color:var(--felt);color:#fff}.tile.done .tc,.tile.done .ty{color:#e3f3ea}
+.tile.plan{box-shadow:inset 0 0 0 2px var(--sand)}
+.tile.lock:not(.done){opacity:.75}
+@media(max-width:600px){.tier{grid-template-columns:1fr}.tl{padding:0}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+/* timers */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.timers{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.tm{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center;margin:0}
+.tm.due{border-color:var(--due);box-shadow:0 0 0 2px var(--due)}
+.tm.late{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.ring{width:86px;height:86px}
+.big{font-size:32px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.late .big{color:var(--red)}
+.tm .name{border:0;background:none;padding:0;min-height:30px;font-weight:600}
+.tm .sub{font-size:13px;color:var(--mute)}
+.tm .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.tm .acts button{flex:1}
+.res{font-family:"Barlow Condensed",sans-serif;font-size:clamp(36px,9vw,72px);font-weight:800;line-height:1}
+.banner{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;background:var(--due);color:#fff;font-weight:600;padding:12px 18px;border-radius:14px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.banner button{margin-left:10px;min-height:36px;background:#fff;color:#1b1a17;border:0}
+.ok{color:var(--due);font-weight:600}
+@media(max-width:600px){h1{font-size:28px}.pad{grid-template-columns:repeat(6,minmax(0,1fr))}.pad .z{grid-row:auto;grid-column:1/-1}.ball{width:88px;height:88px;font-size:46px}}
+@media(prefers-reduced-motion:reduce){.pad button:active{transform:none}}
+</style>
+</head>
+<body>
+<header><h1>ROB RUN <span>Tool Hub</span></h1><span class="sync" id="sync">Saved on this device</span></header>
+<nav id="nav" role="tablist"></nav>
+<main id="main"></main>
+<div id="banner" class="banner" hidden></div>
+<script>
+{
+const KEY='robrun-hub-v1',$=id=>document.getElementById(id);
+const RED=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=n=>n===0?'g':RED.includes(n)?'r':'b';
+const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+const tfmt=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const dfmt=t=>new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+
+/* ---------- game data (fan sites; check in game) ---------- */
+const PRINTERS=[['0','None'],['15','Green (+15%)'],['25','Gold (+25%)']];
+const BENCH={
+ weed:{label:'Weed (Grow Table)',verb:'Planted',ready:'ready to harvest',color:'var(--felt)',
+  opts:[{k:'fan',t:'check',l:'Fan (−12%)'},{k:'pump',t:'check',l:'Water Pump (−14%)'},{k:'uv',t:'check',l:'UV Lamp (−24%)'}],
+  min:c=>60*(1-(c.fan?.12:0)-(c.pump?.14:0)-(c.uv?.24:0)),
+  sum:c=>[c.fan&&'Fan',c.pump&&'Pump',c.uv&&'UV'].filter(Boolean).join(' + ')||'No equipment'},
+ chem:{label:'Chem Reactor',verb:'Started',ready:'reactor run done',color:'var(--blue)',
+  opts:[{k:'tier',t:'sel',l:'Reactor tier',o:[['1','Tier I · 4 slots · 60 min'],['2','Tier II · 6 slots · 53 min'],['3','Tier III · 8 slots · 45 min']]}],
+  min:c=>({1:60,2:53,3:45})[c.tier||1],sum:c=>'Tier '+['I','II','III'][(c.tier||1)-1]},
+ contra:{label:'Contraband Workbench',verb:'Loaded',ready:'contraband batch done',color:'var(--red)',
+  opts:[{k:'p1',t:'sel',l:'Label Printer, spot 1',o:PRINTERS},{k:'p2',t:'sel',l:'Label Printer, spot 2',o:PRINTERS},
+   {k:'box',t:'sel',l:'Tool Box',o:[['0','None · 1 slot'],['1','Tool Box (+1 slot)'],['2','Tool Box (+2 slots)']]},
+   {k:'slot',t:'sel',l:'Loading',show:c=>+c.box>0,o:c=>{const n=1+(+c.box||0);return[...Array(n)].map((_,i)=>[String(i+1),'Slot '+(i+1)]).concat([['all',`All ${n} slots (${n} timers)`]])}}],
+  min:c=>30*(1-((+c.p1||0)+(+c.p2||0))/100),
+  sum:c=>{const p=[c.p1,c.p2].filter(v=>+v).map(v=>'+'+v+'%');return p.length?'Printers '+p.join(' ')+(+c.box?' · Tool Box':''):'No printers'},
+  names:c=>{const n=1+(+c.box||0);if(n===1)return null;if(c.slot==='all')return[...Array(n)].map((_,i)=>'Slot '+(i+1));return['Slot '+Math.min(n,+c.slot||1)]}},
+ cargo:{label:'Cargo Workbench',verb:'Loaded',ready:'cargo opened',color:'var(--sand)',
+  opts:[{k:'lock',t:'check',l:'Locksmith Tools (+20% speed)'},{k:'saw',t:'check',l:'Cargo Saw (+20% speed)'},{k:'vise',t:'check',l:'Bench Vise (+1 cargo slot)'},
+   {k:'slot',t:'sel',l:'Loading',show:c=>c.vise,o:[['1','Slot 1'],['2','Slot 2'],['b','Both slots (two timers)']]}],
+  min:c=>30*(1-(c.lock?.2:0)-(c.saw?.2:0)),
+  sum:c=>[c.lock&&'Locksmith',c.saw&&'Saw'].filter(Boolean).join(' + ')||'No upgrades',
+  names:c=>!c.vise?null:c.slot==='2'?['Slot 2']:c.slot==='b'?['Slot 1','Slot 2']:['Slot 1']},
+ settle:{label:'Settlement tax',verb:'Collected',ready:'settlement tax ready',color:'var(--sand)',opts:[],
+  min:()=>60,sum:()=>'Cooldown not confirmed, set minutes'},
+ clan:{label:'Clan business tax',verb:'Collected',ready:'clan business tax ready. It doesn’t stack, collect now',color:'var(--red)',opts:[],
+  min:()=>180,sum:()=>'3 h, doesn’t stack',late:true},
+};
+const RES=`Documents|0|Land Plot Title (level 1)|50000|
+Documents|0|Settlement Title (level 1)|100000|
+Documents|1|Police Badge I|30000|
+Documents|1|Land Plot Title (level 2)|200000|
+Documents|1|Settlement Title (level 2)|500000|
+Documents|2|Police Badge II|200000|
+Documents|2|Land Plot Title (level 3)|1000000|
+Documents|2|Settlement Title (level 3)|2000000|
+Documents|3|Police Badge III|500000|
+Vehicles|1|Trunk Bags|20000|
+Vehicles|1|ECU|30000|
+Vehicles|1|Fukurou Tensa|50000|
+Vehicles|1|Longhorn Van|50000|
+Vehicles|2|Racing Rotor|100000|75
+Vehicles|2|Steering Rack|100000|
+Vehicles|2|Turbo Kit|110000|
+Vehicles|2|Intercooler|120000|
+Vehicles|2|Large Trunk Bags|130000|
+Vehicles|2|Cargo Rack|150000|
+Vehicles|2|Improved ECU|160000|
+Vehicles|2|Royal E|200000|
+Vehicles|2|Longhorn Titan|200000|
+Vehicles|3|Improved Intercooler|200000|
+Vehicles|3|Police Radio (vehicle)|200000|275
+Vehicles|3|Improved Turbo Kit|210000|
+Vehicles|3|Reinforced Steering Rack|220000|
+Vehicles|3|Spacious Trunk Bags|220000|
+Vehicles|3|Reinforced Cargo Rack|250000|
+Vehicles|3|High-performance ECU|260000|
+Vehicles|3|Longhorn Wild|500000|
+Vehicles|3|Royal J|500000|
+Vehicles|3|Buletti Soltempra|2000000|
+Vehicles|3|Romanov R8|2000000|
+Construction|1|Trailer|0|
+Construction|1|Car Lift|5000|
+Construction|1|Electronic Fuse I|10000|
+Construction|1|Car Garage|10000|
+Construction|1|Alarm System (location)|15000|105
+Construction|1|Mesh Fence|25000|
+Construction|1|Workshop|125000|
+Construction|1|Warehouse|130000|
+Construction|2|Alarm System (personal)|25000|
+Construction|2|Large Car Garage|40000|
+Construction|2|Alarm System (clan)|50000|
+Construction|2|Metal Fence|100000|
+Construction|2|Electronic Fuse II|150000|
+Construction|2|Small House|200000|
+Construction|2|Helipad|200000|
+Construction|3|Concrete Fence|200000|
+Construction|3|Defense Module III|500000|
+Furnishings|1|Cargo Workbench|5000|
+Furnishings|1|First Aid Cabinet|5000|
+Furnishings|1|Collection Table|5000|
+Furnishings|1|Banknote Counter|10000|
+Furnishings|1|Small Rack|12000|
+Furnishings|1|Label Printer (green)|15000|
+Furnishings|1|Small Nightstand|15000|
+Furnishings|1|Locksmith Tools*|20000|
+Furnishings|1|Contraband Workbench|20000|
+Furnishings|1|Additional Collection|25000|
+Furnishings|1|Small Security Cabinet|40000|30
+Furnishings|1|Small Safe|50000|
+Furnishings|2|Medium Rack|25000|
+Furnishings|2|Medium Nightstand|30000|
+Furnishings|2|Cargo Saw*|45000|
+Furnishings|2|Laundering speed-up II*|50000|
+Furnishings|2|Special Collection|50000|
+Furnishings|2|Medium Security Cabinet|90000|140
+Furnishings|2|Medium Safe|100000|
+Furnishings|2|Tool Box +1 slot*|150000|
+Furnishings|3|Large Rack|45000|
+Furnishings|3|Large Nightstand|50000|
+Furnishings|3|Label Printer (gold)*|75000|
+Furnishings|3|Unique Collection|100000|
+Furnishings|3|Bench Vise*|100000|
+Furnishings|3|Large Security Cabinet|130000|500
+Furnishings|3|Laundering speed-up III*|150000|
+Furnishings|3|Large Safe|150000|
+Furnishings|3|Tool Box +2 slots*|300000|
+Weapons|0|DP-9 Mk1|0|
+Weapons|0|Harris 500 Mk1|15000|
+Weapons|0|MC-10 Mk1|15000|
+Weapons|1|CB45 Mk1|15000|15
+Weapons|1|DP-9 Mk2|25000|
+Weapons|1|KL-545 Mk1|25000|
+Weapons|1|Harris 500 Mk2|30000|
+Weapons|1|MC-10 Mk2|30000|
+Weapons|1|CB45 Mk2|30000|25
+Weapons|1|KL-545 Mk2|50000|
+Weapons|2|Harris 500 Mk3|60000|
+Weapons|2|MC-10 Mk3|60000|
+Weapons|2|CB45 Mk3|60000|35
+Weapons|2|LBR-44 Mk1|100000|
+Weapons|2|KL-545 Mk3|100000|
+Weapons|2|STAR-H Mk1|100000|180
+Weapons|2|ORDR-12 Mk1|160000|
+Weapons|2|JP-7 Mk1|160000|
+Weapons|2|LBR-44 Mk2|200000|
+Weapons|2|RC 5.56 Mk1|200000|
+Weapons|2|STAR-H Mk2|200000|190
+Weapons|2|ORDR-12 Mk2|320000|
+Weapons|2|JP-7 Mk2|320000|
+Weapons|2|RC 5.56 Mk2|400000|
+Weapons|3|DRM-14 Mk1|200000|950
+Weapons|3|Vulture 50 Mk1|300000|
+Weapons|3|TAG-12K Mk1|400000|
+Weapons|3|AP Scalar Mk1|400000|
+Weapons|3|SR Reaper Mk1|400000|
+Weapons|3|STAR-H Mk3|400000|200
+Weapons|3|DRM-14 Mk2|400000|975
+Weapons|3|Vulture 50 Mk2|600000|
+Weapons|3|ORDR-12 Mk3|640000|
+Weapons|3|JP-7 Mk3|640000|
+Weapons|3|TAG-12K Mk2|800000|
+Weapons|3|AP Scalar Mk2|800000|
+Weapons|3|RC 5.56 Mk3|800000|
+Weapons|3|SR Reaper Mk2|800000|
+Weapons|3|DRM-14 Mk3|800000|1000
+Weapons|3|TAG-12K Mk3|1600000|
+Weapons|3|AP Scalar Mk3|1600000|
+Weapons|3|SR Reaper Mk3|1600000|
+Production|1|Lab Table|10000|
+Production|1|Reactor add-on (engine)*|10000|
+Production|1|Industrial Freezer I|15000|
+Production|1|Chemical Reactor I|20000|
+Production|1|Grow Table|30000|
+Production|1|Fan|100000|
+Production|1|Grow Room|150000|
+Production|1|Chemical Laboratory|160000|
+Production|2|Cargo opening extra slot II*|15000|335
+Production|2|Industrial Freezer II|30000|
+Production|2|Freezer add-on (evaporator)*|40000|
+Production|2|Reactor add-on (thermometer)*|50000|
+Production|2|Chemical Reactor II|150000|
+Production|2|Water Pump|200000|
+Production|3|Industrial Freezer III|100000|
+Production|3|Freezer add-on (refrigerant)*|100000|
+Production|3|Chemical Converter*|150000|
+Production|3|Chemical Reactor III|350000|
+Production|3|UV Lamp|500000|
+Gear|0|Backpack II|5000|
+Gear|0|Light Body Armor|5000|
+Gear|0|Steel Plate|5000|
+Gear|0|Belt I|5000|
+Gear|0|Painkillers|10000|
+Gear|1|AFAK|5000|5
+Gear|1|Belt II|10000|
+Gear|1|Medium Body Armor|15000|
+Gear|1|Flash Grenade|25000|
+Gear|2|Painkillers II|20000|
+Gear|2|Belt III|25000|
+Gear|2|Injector|25000|
+Gear|2|Backpack III|35000|
+Gear|2|Frag Grenade|75000|
+Gear|2|Assault Body Armor|250000|
+Gear|3|Belt IV|50000|
+Gear|3|Injector II|50000|
+Gear|3|Armor Plate 2|100000|225
+Gear|3|Backpack IV|150000|
+Gear|3|Heavy Body Armor|500000|
+Gadgets|0|Action Camera|5000|
+Gadgets|0|Lockpick|5000|
+Gadgets|2|Code Tablet|25000|
+Gadgets|2|Police Radio (gadget)|25000|60
+Gadgets|2|Action Camera II|35000|
+Gadgets|2|USB Hacking Tool|50000|
+Gadgets|2|Master Key|50000|
+Gadgets|2|Cargo Manifest II|50000|410
+Gadgets|2|Mini Drill|100000|
+Gadgets|3|Action Camera III|80000|
+Gadgets|3|Deposit Box Keys|100000|`.split("\n").map(l=>{const[b,t,n,c,y]=l.split("|");return{b,t:+t,n,c:+c,y:+y||0,id:(b+"-"+t+"-"+n).replace(/[^A-Za-z0-9]+/g,"-")}});
+const SHIP=RES.filter(r=>r.y).sort((a,b)=>a.y-b.y).map(r=>[r.n,r.y]);
+const YEAR=500000,MAXY=40,WIPE=7*864e5;
+
+/* ---------- state ---------- */
+const fresh=()=>({updated:0,runs:[{started:Date.now(),spins:[]}],tm:[],last:{},hotWin:100,
+  jail:{years:0,lenny:false,payLenny:false,cash:0,bank:0,items:[]},wipe:{openAt:0,warned:false,done:false},res:{done:{},plan:{},mode:'done',branch:'All'},sell:{rows:[],pct:35,target:0,tprice:0},csv:{idx:null,imported:false}});
+let S=fresh();
+function load(j){if(!j||!j.runs)return;const f=fresh();S=Object.assign(f,j);S.jail=Object.assign(f.jail,j.jail);S.res=Object.assign(f.res,j.res);S.sell=Object.assign(f.sell,j.sell);S.csv=Object.assign(f.csv,j.csv);S.wipe=Object.assign(f.wipe,j.wipe);
+  if(j.timers&&!j.tm){S.tm=[];(j.timers.weed||[]).forEach(t=>S.tm.push({id:Math.random().toString(36).slice(2),b:'weed',cfg:{},name:t.name,min:t.min,end:t.end,fired:t.fired}));
+   (j.timers.tax||[]).forEach(t=>S.tm.push({id:Math.random().toString(36).slice(2),b:'settle',cfg:{},name:t.name,min:t.min,end:t.end,fired:t.fired}));delete S.timers}}
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+let dbRef=null,dbT=null;
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(dbRef){clearTimeout(dbT);dbT=setTimeout(()=>{dbRef.set({state:JSON.stringify(S),updated:S.updated}).catch(()=>{})},1500)}}
+
+/* ---------- alerts ---------- */
+let actx=null;
+document.addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}});
+function beep(){if(!actx)return;try{[0,.25,.5].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d+.2);o.connect(g).connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.22)})}catch(e){}}
+let flashI=null;
+function alertDue(msg){beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('ROB RUN',{body:msg})}catch(e){}
+  const b=$('banner');b.innerHTML=esc(msg)+'<button id="bOk">OK</button>';b.hidden=false;$('bOk').onclick=()=>{b.hidden=true};
+  clearInterval(flashI);let on=0;flashI=setInterval(()=>{document.title=(on^=1)?'⏰ '+msg:'ROB RUN Tool Hub'},1000);
+  const stop=()=>{if(!document.hidden){setTimeout(()=>{clearInterval(flashI);document.title='ROB RUN Tool Hub'},4000);document.removeEventListener('visibilitychange',stop)}};
+  document.addEventListener('visibilitychange',stop);if(!document.hidden)stop()}
+const notifyBtn=()=>{try{if(window.Notification&&Notification.permission==='default')return '<button class="sm" id="notif">Allow notifications</button>'}catch(e){}return ''};
+
+/* ---------- roulette ---------- */
+let pickRun=true;
+function rouletteView(){
+  const run=S.runs[S.runs.length-1],sp=run.spins,last=sp[sp.length-1],small=innerWidth<=600;
+  let pad='<button class="z" data-n="0">0</button>';
+  if(small)for(let n=1;n<=36;n++)pad+=`<button class="${col(n)}" data-n="${n}">${n}</button>`;
+  else for(let r=3;r>=1;r--)for(let c=0;c<12;c++){const n=c*3+r;pad+=`<button class="${col(n)}" data-n="${n}">${n}</button>`}
+  const info=last==null?'<div class="ball e">tap</div><div class="note">Tap the number the wheel lands on.</div>':
+    `<div class="ball ${col(last.n)}">${last.n}</div><div class="tags">${tags(last.n).map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
+  return `<h2>Roulette tracker</h2>
+  <div class="card"><div class="last">${info}</div>
+   <div class="strip" style="margin-top:12px">${sp.slice(-20).reverse().map(s=>`<span class="chip ${col(s.n)}">${s.n}</span>`).join('')}</div></div>
+  ${autoCard()}
+  <div class="card"><div class="pad" id="pad">${pad}</div>
+   <div class="row" style="margin-top:12px"><button id="undo">Undo</button><button id="reset" class="warn">Reset (new run)</button><button id="copy">Copy run</button></div>
+   <p class="note">Run ${S.runs.length} · ${sp.length} spins · started ${dfmt(run.started)}</p></div>
+  ${board()}`}
+function tags(n){if(n===0)return['Green 0'];return[RED.includes(n)?'Red':'Black',n%2?'Odd':'Even',n<=18?'Low 1–18':'High 19–36',['1st','2nd','3rd'][Math.floor((n-1)/12)]+' dozen','Row '+((n-1)%3+1)]}
+function windowSpins(){const w=S.hotWin,run=S.runs[S.runs.length-1].spins.map(s=>s.n),all=S.runs.flatMap(r=>r.spins).map(s=>s.n);
+  return w==='run'?run:w==='all'?all:all.slice(-w)}
+function board(){
+  const ns=windowSpins(),L=ns.length,N=L||1;
+  const since=f=>{for(let i=L-1;i>=0;i--)if(f(ns[i]))return L-1-i;return null};
+  const sTxt=v=>v===null?(L?'not in '+L:'–'):v===0?'last spin':v+' ago';
+  const freq=Array(37).fill(0);ns.forEach(n=>freq[n]++);
+  const nums=[...Array(37).keys()];
+  const hot=L?nums.filter(n=>freq[n]).sort((a,b)=>freq[b]-freq[a]||since(x=>x===a)-since(x=>x===b)).slice(0,5):[];
+  const cold=L?nums.map(n=>[n,since(x=>x===n)]).sort((a,b)=>(b[1]===null?1e9:b[1])-(a[1]===null?1e9:a[1])).slice(0,5):[];
+  const chipItem=(n,t)=>`<div class="item"><span class="chip ${col(n)}">${n}</span><span class="num">${t}</span></div>`;
+  const groups=[['Colour',[['Red',n=>RED.includes(n)],['Black',n=>n>0&&!RED.includes(n)],['Green 0',n=>n===0]]],
+   ['Odd / even',[['Even',n=>n>0&&n%2===0],['Odd',n=>n%2===1]]],['Low / high',[['Low 1–18',n=>n>=1&&n<=18],['High 19–36',n=>n>=19]]],
+   ['Dozens',[['1st (1–12)',n=>n>=1&&n<=12],['2nd (13–24)',n=>n>=13&&n<=24],['3rd (25–36)',n=>n>=25]]],
+   ['Rows',[['Row 1',n=>n>0&&n%3===1],['Row 2',n=>n>0&&n%3===2],['Row 3',n=>n>0&&n%3===0]]]];
+  const wins=[[50,'Last 50'],[100,'Last 100'],['run','This run'],['all','All runs']];
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Hot &amp; cold</h2>
+   <div class="row" id="win">${wins.map(([v,l])=>`<button class="sm" data-w="${v}" aria-pressed="${S.hotWin==v}">${l}</button>`).join('')}</div></div>
+   <p class="note">${L} spins in view</p>
+   <div class="grid2" style="margin-top:10px"><div class="hot"><h3>Hot · most hits</h3><div class="hc">${hot.map(n=>chipItem(n,freq[n]+'×')).join('')||'<span class="note">No spins yet</span>'}</div></div>
+   <div class="cold"><h3>Cold · longest since hit</h3><div class="hc">${cold.map(([n,s])=>chipItem(n,s===null?'not yet':s)).join('')||'<span class="note">No spins yet</span>'}</div></div></div>
+   <table style="margin-top:14px"><thead><tr><th>Bet</th><th class="n">Hits</th><th class="n">%</th><th class="n">Last hit</th></tr></thead><tbody>${groups.map(([g,rows])=>
+    `<tr><th colspan="4" style="padding-top:12px">${g}</th></tr>`+rows.map(([l,f])=>{const k=ns.filter(f).length,p=L?k/N*100:0;
+    return `<tr><td>${l}<div class="bar" style="width:${p}%"></div></td><td class="n">${k}</td><td class="n">${p.toFixed(1)}</td><td class="n">${sTxt(since(f))}</td></tr>`}).join('')).join('')}</tbody></table>
+   <p class="note">Shows what already happened. On a fair wheel a hot or cold number is no more or less likely next spin; house edge is 2.7%.</p></div>`}
+function rouletteBind(){autoBind();
+  $('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.runs[S.runs.length-1].spins.push({n:+b.dataset.n,t:Date.now()});save();render()};
+  $('undo').onclick=()=>{S.runs[S.runs.length-1].spins.pop();save();render()};
+  const rs=$('reset');rs.onclick=()=>{if(rs.dataset.sure){S.runs.push({started:Date.now(),spins:[]});save();render()}else{rs.dataset.sure=1;rs.textContent='Tap again to start a new run';setTimeout(()=>{if(rs.isConnected){delete rs.dataset.sure;rs.textContent='Reset (new run)'}},3000)}};
+  $('copy').onclick=async e=>{try{await navigator.clipboard.writeText(S.runs[S.runs.length-1].spins.map(s=>s.n).join(','));e.target.textContent='Copied'}catch(x){e.target.textContent='Copy blocked'}};
+  $('win').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;S.hotWin=isNaN(w)?w:+w;save();render()}}
+
+/* ---------- timers ---------- */
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const mins=m=>{const s=Math.round(m*60);return Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':'')};
+let draft={b:'weed'};
+function draftCfg(b){const l=S.last[b]||{};return{cfg:Object.assign({},l.cfg||{}),custom:l.custom||''}}
+function draftMin(){const d=S.last[draft.b]||{cfg:{}},c=parseFloat(d.custom);return c>0?c:BENCH[draft.b].min(d.cfg||{})}
+function timersView(){
+  const B=BENCH[draft.b],d=draftCfg(draft.b),list=S.tm.slice().sort((a,b)=>a.end-b.end);
+  const opt=o=>o.t==='check'?`<label class="ck"><input type="checkbox" data-k="${o.k}" ${d.cfg[o.k]?'checked':''}>${o.l}</label>`:
+   (oo=>`<label>${o.l}<select data-k="${o.k}">${oo.map(([v,l])=>`<option value="${v}" ${String(d.cfg[o.k]??oo[0][0])===v?'selected':''}>${l}</option>`).join('')}</select></label>`)(typeof o.o==='function'?o.o(d.cfg):o.o);
+  return `<h2>Timers</h2>
+  <div class="card"><h3>Start a timer</h3>
+   <div class="chips" id="bench">${Object.entries(BENCH).map(([k,b])=>`<button class="sm" data-b="${k}" aria-pressed="${k===draft.b}">${b.label}</button>`).join('')}</div>
+   <div class="grid2" style="margin-top:12px"><div id="opts">${B.opts.filter(o=>!o.show||o.show(d.cfg)).map(opt).join('')||'<p class="note">'+B.sum({})+'</p>'}</div>
+    <div><label>Minutes (leave blank to use the setup)<input id="custom" type="number" inputmode="decimal" min="0.1" step="any" value="${esc(d.custom)}" placeholder="${B.min(d.cfg)}"></label>
+     <label style="margin-top:8px">Name<input id="tname" maxlength="40" placeholder="${B.label} ${S.tm.filter(t=>t.b===draft.b).length+1}"></label></div></div>
+   <div class="row" style="margin-top:12px"><button class="go" id="start">${B.verb} now · <span id="dmin">${mins(draftMin())}</span></button>${notifyBtn()}</div>
+   <p class="note">Bench times come from fan sites; check them in game and set minutes if yours differ. Your setup is remembered for each bench.</p></div>
+  <div class="timers">${list.length?list.map(timerCard).join(''):'<div class="card note">No timers yet. Pick a bench above and start one.</div>'}</div>`}
+function timerCard(t){const B=BENCH[t.b]||BENCH.settle,left=t.end-Date.now(),due=left<=0,late=due&&B.late,p=due?1:1-left/(t.min*60000);
+  return `<div class="card tm${due?(late?' late':' due'):''}" data-id="${t.id}">
+   <svg class="ring" viewBox="0 0 86 86"><circle cx="43" cy="43" r="36" fill="none" stroke="var(--line)" stroke-width="9"/>
+   <circle class="arc" cx="43" cy="43" r="36" fill="none" stroke="${due?(late?'var(--red)':'var(--due)'):B.color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="${226.2*(1-p)}" transform="rotate(-90 43 43)"/></svg>
+   <div><input class="name" value="${esc(t.name)}" aria-label="Timer name"><div class="sub">${esc(B.label)} · ${esc(t.sum||'')} · ${mins(t.min)}</div>
+   <div class="big">${due?(late?'Late '+fmt(-left):'Ready'):fmt(left)}</div>
+   <div class="sub">${due?'ready since':'ready at'} ${tfmt(t.end)}</div></div>
+   <div class="acts"><button class="again go">${B.verb} again</button><button class="del warn">Remove</button></div></div>`}
+function timersBind(){
+  const rememb=()=>{const c={};document.querySelectorAll('#opts [data-k]').forEach(el=>c[el.dataset.k]=el.type==='checkbox'?el.checked:el.value);
+   S.last[draft.b]={cfg:c,custom:$('custom').value};save();$('dmin').textContent=mins(draftMin());$('custom').placeholder=BENCH[draft.b].min(c)};
+  $('bench').onclick=e=>{const b=e.target.closest('button');if(b){draft.b=b.dataset.b;render()}};
+  $('opts').onchange=e=>{rememb();if(BENCH[draft.b].opts.some(o=>o.show))render()};$('custom').oninput=rememb;
+  $('start').onclick=()=>{const B=BENCH[draft.b],d=draftCfg(draft.b),m=draftMin(),typed=$('tname').value.trim(),slots=B.names&&B.names(d.cfg);
+   (slots||[null]).forEach(sl=>{const base=typed||B.label+(sl?'':' '+(S.tm.filter(t=>t.b===draft.b).length+1));
+    S.tm.push({id:Math.random().toString(36).slice(2),b:draft.b,cfg:d.cfg,sum:(parseFloat(d.custom)>0?'custom time':B.sum(d.cfg)),
+     name:sl?base+' · '+sl:base,min:m,end:Date.now()+m*60000,fired:false})});save();render()};
+  document.querySelectorAll('.tm').forEach(el=>{const t=S.tm.find(x=>x.id===el.dataset.id);if(!t)return;
+   el.querySelector('.name').onchange=e=>{t.name=e.target.value.slice(0,40);save()};
+   el.querySelector('.again').onclick=()=>{t.end=Date.now()+t.min*60000;t.fired=false;save();render()};
+   el.querySelector('.del').onclick=()=>{S.tm=S.tm.filter(x=>x!==t);save();render()}})}
+function timersTick(){S.tm.forEach(t=>{if(t.end<=Date.now()&&!t.fired){t.fired=true;save();alertDue(`${t.name}: ${(BENCH[t.b]||BENCH.settle).ready}`)}})}
+function timersLive(){document.querySelectorAll('.tm').forEach(el=>{const t=S.tm.find(x=>x.id===el.dataset.id);if(!t)return;const left=t.end-Date.now(),B=BENCH[t.b]||BENCH.settle;
+  if(left<=0&&!el.classList.contains('due')&&!el.classList.contains('late')){render();return}
+  el.querySelector('.big').textContent=left>0?fmt(left):B.late?'Late '+fmt(-left):'Ready';
+  if(left>0)el.querySelector('.arc').setAttribute('stroke-dashoffset',226.2*(left/(t.min*60000)))})}
+
+/* ---------- jail calculator ---------- */
+function jailCalc(){const j=S.jail,items=j.items.reduce((a,i)=>a+(+i.qty||0)*(+i.val||0),0),
+  research=resValue(),value=(+j.cash||0)+(+j.bank||0)+items+research,lennyNow=!j.lenny&&j.payLenny,eff=Math.max(0,value-(lennyNow?1e6:0)),
+  earned=Math.min(MAXY,Math.floor(eff/YEAR)),after=(+j.years||0)+earned+(lennyNow?10:0);
+  return{value,eff,earned,after,research,toMax:Math.max(0,MAXY*YEAR-eff),lennyNow}}
+function jailView(){const j=S.jail;
+  return `<h2>Jail years</h2>
+  <div class="grid2"><div class="card"><h3>Your account</h3>
+   <label>Jail years you have now<input id="jy" type="number" inputmode="numeric" min="0" value="${+j.years||0}"></label>
+   <label class="ck"><input type="checkbox" id="jl" ${j.lenny?'checked':''}>Already paid off Lenny on this account</label>
+   <label class="ck" id="jplw" ${j.lenny?'hidden':''}><input type="checkbox" id="jpl" ${j.payLenny?'checked':''}>Pay off Lenny this wipe ($1M for +10 years, once ever)</label></div>
+  <div class="card" id="jout"></div></div>
+  <div class="card"><h3>This wipe's value</h3>
+   <div class="grid2"><label>Cash on hand<input id="jc" type="number" inputmode="numeric" min="0" value="${+j.cash||0}"></label>
+   <label>Bank balance<input id="jb" type="number" inputmode="numeric" min="0" value="${+j.bank||0}"></label></div>
+   <h3 style="margin-top:14px">Storage, items and vehicles</h3><p class="note" style="margin:0 0 8px">Each container shows the value of everything inside it at the top right, so add one row per container with that number.</p>
+   <div id="items">${j.items.map((it,i)=>`<div class="row" data-i="${i}" style="margin-bottom:8px"><input data-f="name" value="${esc(it.name||'')}" placeholder="e.g. Large Nightstand" style="flex:3"><input data-f="qty" type="number" inputmode="numeric" min="0" value="${+it.qty||1}" style="flex:1" aria-label="Quantity"><input data-f="val" type="number" inputmode="numeric" min="0" value="${+it.val||0}" placeholder="Value" style="flex:2" aria-label="Value each"><button class="sm warn" data-del>✕</button></div>`).join('')}</div>
+   <button id="additem">+ Add container or item</button>
+   <p class="note">$500k of value = 1 jail year, up to 40 per wipe. Which things count and at what price isn't confirmed yet, so enter what the end-of-wipe screen counts.</p></div>
+  <div class="card"><h3>Shipments that need jail years</h3><table class="ships"><thead><tr><th>Shipment</th><th class="n">Needs</th><th class="n">Status</th></tr></thead><tbody id="ships"></tbody></table>
+   <p class="note">Year requirements from robrunwiki.com; check them in game.</p></div>`}
+const SPOTS=()=>[['Looty Bay',+S.sell.pct||0],['Sell Center',30]];
+const lbl=t=>`<div class="sub" style="color:var(--mute);font-size:14px">${t}</div>`;
+function sellOut(){const el=$('sout');if(!el)return;const base=S.sell.rows.reduce((a,i)=>a+(+i.qty||0)*(+i.val||0),0),r=jailCalc(),yNow=r.earned;
+  if(!base){el.innerHTML='<p class="note">Add what you’d sell to compare.</p>';return}
+  const yrs=extra=>{const y=Math.min(MAXY,Math.floor((r.eff+extra)/YEAR));return y>yNow?`<b>+${y-yNow} jail year${y-yNow>1?'s':''}</b> (${yNow} → ${y})`:yNow>=MAXY?'already maxed at 40':`no extra year (${money(YEAR-((r.eff+extra)%YEAR))} short)`};
+  el.innerHTML=`<div class="grid3"><div>${lbl('Kept in storage')}<div class="big num">${money(base)}</div></div>
+   ${SPOTS().map(([n,p])=>`<div>${lbl(`${n} (+${p}%)`)}<div class="big num" style="color:var(--due)">${money(base*(1+p/100))}</div></div>`).join('')}</div>
+   <table style="margin-top:12px"><thead><tr><th>Sell at</th><th class="n">Extra value</th><th class="n">This wipe</th></tr></thead><tbody>
+   ${SPOTS().map(([n,p])=>`<tr><td>${n}</td><td class="n">+${money(base*p/100)}</td><td class="n" style="white-space:normal">${yrs(base*p/100)}</td></tr>`).join('')}</tbody></table>
+   <p class="note">A what-if: it assumes these goods are already counted in your storage rows on the Jail years tab (they’re part of the container’s value), so selling adds only the bonus. Dirty or laundered, the cash counts the same; laundered just can’t be raided.</p>`}
+function targetOut(){const el=$('tout');if(!el)return;const t=+S.sell.target||0,p=+S.sell.tprice||0;
+  if(!t){el.innerHTML='<p class="note">Enter the cash you need and it works out how much to sell.</p>';return}
+  el.innerHTML=`<table><thead><tr><th>Sell at</th><th class="n">Goods listed at</th>${p?'<th class="n">Items</th><th class="n">Pays</th>':''}</tr></thead><tbody>
+   ${SPOTS().concat([['No bonus',0]]).map(([n,b])=>{const k=1+b/100,listed=t/k,c=p?Math.ceil(listed/p):0;
+    return `<tr><td>${n}${b?` (+${b}%)`:''}</td><td class="n">${money(Math.ceil(listed))}</td>${p?`<td class="n">${c}</td><td class="n">${money(c*p*k)}</td>`:''}</tr>`}).join('')}</tbody></table>
+   ${p?`<p class="note">Items rounded up to whole ones at ${money(p)} each.</p>`:''}`}
+function sellView(){return `<h2>Selling</h2>
+  <div class="card">
+   <p class="note" style="margin:0 0 8px">Goods in storage count at their listed price. Sold at Looty Bay they pay that price plus your notoriety bonus (solo players are notoriety level 4: +35%). The Sell Center pays a flat +30%.</p>
+   <div id="sells">${S.sell.rows.map((it,i)=>`<div class="row" data-i="${i}" style="margin-bottom:8px"><input data-f="name" value="${esc(it.name||'')}" placeholder="e.g. Green weed, 10 stack" style="flex:3"><input data-f="qty" type="number" inputmode="numeric" min="0" value="${+it.qty||1}" style="flex:1" aria-label="How many"><input data-f="val" type="number" inputmode="numeric" min="0" value="${+it.val||0}" placeholder="Listed price" style="flex:2" aria-label="Listed price each"><button class="sm warn" data-del>✕</button></div>`).join('')}</div>
+   <div class="row"><button id="addsell">+ Add goods</button><label style="flex:0 1 170px">Looty Bay bonus %<input id="spct" type="number" inputmode="decimal" min="0" value="${+S.sell.pct}"></label></div>
+   <div id="sout" style="margin-top:12px"></div></div>
+  <div class="card"><h3>Need a set amount of cash?</h3>
+   <div class="grid2"><label>Cash you need<input id="tcash" type="number" inputmode="numeric" min="0" value="${+S.sell.target||''}" placeholder="e.g. 1000000"></label>
+   <label>Listed price of what you’ll sell (optional)<input id="tprice" type="number" inputmode="numeric" min="0" value="${+S.sell.tprice||''}" placeholder="e.g. 40000 for a 10 stack of green weed"></label></div>
+   <div id="tout" style="margin-top:12px"></div></div>
+`}
+function sellBind(){
+  $('sells').oninput=e=>{const r=e.target.closest('[data-i]'),f=e.target.dataset.f;if(!r||!f)return;const it=S.sell.rows[+r.dataset.i];
+   it[f]=f==='name'?e.target.value.slice(0,40):Math.max(0,parseFloat(e.target.value)||0);save();sellOut()};
+  $('sells').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;S.sell.rows.splice(+b.closest('[data-i]').dataset.i,1);save();render()};
+  $('addsell').onclick=()=>{S.sell.rows.push({name:'',qty:1,val:0});save();render();const r=document.querySelectorAll('#sells [data-f=name]');r[r.length-1]?.focus()};
+  $('spct').oninput=e=>{S.sell.pct=Math.max(0,parseFloat(e.target.value)||0);save();sellOut();targetOut()};
+  $('tcash').oninput=e=>{S.sell.target=Math.max(0,parseFloat(e.target.value)||0);save();targetOut()};
+  $('tprice').oninput=e=>{S.sell.tprice=Math.max(0,parseFloat(e.target.value)||0);save();targetOut()};
+  targetOut();
+  sellOut()}
+function jailOut(){const r=jailCalc(),j=S.jail,y=+j.years||0,maxed=r.earned>=MAXY;
+  $('jout').innerHTML=`<h3>If you wiped now</h3><div class="res num">+${r.earned+(r.lennyNow?10:0)} yrs</div>
+   <div class="meter" style="margin:10px 0"><div style="width:${Math.min(100,r.eff/(MAXY*YEAR)*100)}%"></div></div>
+   <p style="margin:0">${maxed?'<span class="ok">Maxed. Staying longer adds nothing, so wiping now gets you to your next 40 sooner.</span>':`<b class="num">${money(r.toMax)}</b> more value for the full ${MAXY}.`}</p>
+   <p class="note">Value ${money(r.value)} (includes ${money(r.research)} of research from the Research tab)${r.lennyNow?' − $1M for Lenny':''} · total after wipe <b class="num">${r.after} years</b></p>`;
+  $('ships').innerHTML=SHIP.map(([n,need])=>{let s;if(y>=need)s='<span class="ok">Unlocked</span>';else if(r.after>=need)s='After this wipe';
+   else{const k=Math.ceil((need-r.after)/MAXY);s=`${k} more maxed wipe${k>1?'s':''}`}
+   return `<tr><td>${n}</td><td class="n">${need}</td><td class="n">${s}</td></tr>`}).join('')}
+
+function jailBind(){const j=S.jail,num=(id,k)=>{$(id).oninput=e=>{j[k]=Math.max(0,parseFloat(e.target.value)||0);save();jailOut()}};
+  num('jy','years');num('jc','cash');num('jb','bank');
+  $('jl').onchange=e=>{j.lenny=e.target.checked;if(j.lenny)j.payLenny=false;save();render()};
+  $('jpl').onchange=e=>{j.payLenny=e.target.checked;save();jailOut()};
+  $('items').oninput=e=>{const r=e.target.closest('[data-i]'),f=e.target.dataset.f;if(!r||!f)return;const it=j.items[+r.dataset.i];
+   it[f]=f==='name'?e.target.value.slice(0,40):Math.max(0,parseFloat(e.target.value)||0);save();jailOut()};
+  $('items').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;j.items.splice(+b.closest('[data-i]').dataset.i,1);save();render()};
+  $('additem').onclick=()=>{j.items.push({name:'',qty:1,val:0});save();render();const r=document.querySelectorAll('#items [data-f=name]');r[r.length-1]?.focus()};
+  jailOut()}
+
+/* ---------- wipe countdown ---------- */
+function nyOffsetH(d){try{const v=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'shortOffset'}).formatToParts(d).find(p=>p.type==='timeZoneName').value;
+  const m=v.match(/GMT([+-]\d+)(?::(\d+))?/);return m?+m[1]+(m[2]?Math.sign(+m[1])*m[2]/60:0):-5}catch(e){return -5}}
+function next8pm(){const now=Date.now(),off=nyOffsetH(new Date(now)),ny=new Date(now+off*36e5);
+  let t=Date.UTC(ny.getUTCFullYear(),ny.getUTCMonth(),ny.getUTCDate(),20,0)-off*36e5;if(t<=now)t+=864e5;return t}
+const dhm=ms=>{const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+  return(d?d+'d ':'')+(d||h?h+'h ':'')+m+'m '+String(x).padStart(2,'0')+'s'};
+function wipeView(){const w=S.wipe,has=w.openAt>0;
+  return `<h2>Wipe countdown</h2>
+  <div class="grid2"><div class="card"><h3>Your server wipes in</h3>
+   ${has?`<div class="res num" id="wleft"></div><div class="meter" style="margin:10px 0"><div id="wbar"></div></div><p style="margin:0">Wipe at <b>${dfmt(w.openAt+WIPE)}</b></p>
+   <p class="note">Server opened ${dfmt(w.openAt)}. You can also wipe early once you’ve maxed your jail years.</p>`:'<p class="note">Set how long your server has been running (shown in the server list) and the countdown starts.</p>'}
+   <h3 style="margin-top:14px">Server running time</h3>
+   <div class="row"><label style="flex:1">Days<input id="rd" type="number" inputmode="numeric" min="0" max="7" value="0"></label><label style="flex:1">Hours<input id="rh" type="number" inputmode="numeric" min="0" max="23" value="0"></label><label style="flex:1">Minutes<input id="rm" type="number" inputmode="numeric" min="0" max="59" value="0"></label></div>
+   <div class="row" style="margin-top:10px"><button class="go" id="wset">Set</button>${has?'<button class="warn" id="wclr">Clear</button>':''}${notifyBtn()}</div>
+   <p class="note">Wipes 7 days after the server opens (not confirmed to the minute). You’ll get an alert 1 hour before and at wipe while this page is open.</p></div>
+  <div class="card"><h3>Next scheduled new servers</h3><div class="res num" id="nleft"></div>
+   <p style="margin:6px 0 0">${dfmt(next8pm())}</p><p class="note">New servers open daily at 8:00 PM Eastern, and also whenever existing ones fill up.</p></div></div>`}
+function wipeBind(){$('wset').onclick=()=>{const v=id=>Math.max(0,parseFloat($(id).value)||0),ms=(v('rd')*86400+v('rh')*3600+v('rm')*60)*1000;
+  S.wipe={openAt:Date.now()-ms,warned:false,done:false};save();render()};
+  const c=$('wclr');if(c)c.onclick=()=>{S.wipe={openAt:0,warned:false,done:false};save();render()};wipeLive()}
+function wipeLive(){const n=$('nleft');if(n)n.textContent=dhm(next8pm()-Date.now());const w=S.wipe,l=$('wleft');
+  if(l&&w.openAt){const left=w.openAt+WIPE-Date.now();l.textContent=left>0?dhm(left):'Wiped';$('wbar').style.width=Math.min(100,(1-Math.max(0,left)/WIPE)*100)+'%'}}
+function wipeTick(){const w=S.wipe;if(!w.openAt)return;const left=w.openAt+WIPE-Date.now();
+  if(left<=36e5&&left>0&&!w.warned){w.warned=true;save();alertDue('Server wipes in under 1 hour. Check your jail years.')}
+  if(left<=0&&!w.done){w.done=true;save();alertDue('Your server has wiped.')}}
+
+
+/* ---------- research tracker ---------- */
+const BR=['Documents','Vehicles','Construction','Furnishings','Weapons','Production','Gear','Gadgets'];
+const resValue=()=>RES.reduce((a,r)=>a+(S.res.done[r.id]?r.c:0),0);
+function resSummary(){const R=S.res,v=resValue(),n=RES.filter(r=>R.done[r.id]).length,pl=RES.filter(r=>R.plan[r.id]&&!R.done[r.id]),pc=pl.reduce((a,r)=>a+r.c,0);
+  return `<div class="grid2"><div><div class="sub" style="color:var(--mute);font-size:14px">Research value this wipe</div><div class="res num" style="font-size:clamp(34px,7vw,52px)">${money(v)}</div>
+   <p style="margin:4px 0 0">= <b class="num">${(v/YEAR).toFixed(1)}</b> jail years of value · ${n} of ${RES.length} researched</p></div>
+   <div><div class="sub" style="color:var(--mute);font-size:14px">Plan still to research</div><div class="res num" style="font-size:clamp(34px,7vw,52px)">${money(pc)}</div>
+   <p style="margin:4px 0 0">${pl.length} item${pl.length===1?'':'s'} · adds ${(pc/YEAR).toFixed(1)} years of value</p></div></div>`}
+function tile(r){const R=S.res,lock=r.y&&(+S.jail.years||0)<r.y;
+  return `<button class="tile${R.done[r.id]?' done':''}${R.plan[r.id]&&!R.done[r.id]?' plan':''}${lock?' lock':''}" data-id="${r.id}"><span class="tn">${esc(r.n)}</span><span class="tc num">${r.c?money(r.c):'Free'}</span>${r.y?`<span class="ty${lock?'':' met'}">${lock?'Needs '+r.y+' jail yrs':r.y+' jail yrs · met'}</span>`:''}</button>`}
+function researchView(){const R=S.res,bs=R.branch==='All'?BR:[R.branch];
+  return `<h2>Research</h2>
+  <div class="card" id="rsum">${resSummary()}</div>
+  <div class="card"><div class="row" style="justify-content:space-between">
+    <div class="row" id="rmode"><button class="sm" data-m="done" aria-pressed="${R.mode==='done'}">Tap marks researched</button><button class="sm" data-m="plan" aria-pressed="${R.mode==='plan'}">Tap adds to plan</button></div>
+    <div class="row"><button class="sm" id="rclrp">Clear plan</button><button class="sm warn" id="rwipe">New wipe</button></div></div>
+   <div class="chips" id="rbr" style="margin-top:10px">${['All',...BR].map(b=>`<button class="sm" data-b="${b}" aria-pressed="${R.branch===b}">${b}</button>`).join('')}</div>
+   <p class="note">Every Shipment you research adds its research cost to your wipe value, and the Jail years tab counts it automatically. Research resets each wipe: tap “New wipe” to clear it. Green = researched, gold outline = in your plan.</p></div>
+  <div id="rtree">${bs.map(b=>{const items=RES.filter(r=>r.b===b),done=items.filter(r=>R.done[r.id]).reduce((a,r)=>a+r.c,0);
+   return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${b}</h3><span class="note num" style="margin:0">${money(done)} researched</span></div>
+    ${[0,1,2,3].filter(t=>items.some(r=>r.t===t)).map(t=>`<div class="tier"><div class="tl">Tier ${t}</div><div class="tiles">${items.filter(r=>r.t===t).map(tile).join('')}</div></div>`).join('')}</div>`}).join('')}</div>
+  <p class="note">Costs and jail years from robrunwiki.com. Names with * were matched from internal game names, so check them in game. Prerequisite links aren’t included yet.</p>`}
+function researchBind(){const R=S.res;
+  $('rmode').onclick=e=>{const b=e.target.closest('button');if(b){R.mode=b.dataset.m;save();render()}};
+  $('rbr').onclick=e=>{const b=e.target.closest('button');if(b){R.branch=b.dataset.b;save();render()}};
+  $('rclrp').onclick=()=>{R.plan={};save();render()};
+  const w=$('rwipe');w.onclick=()=>{if(w.dataset.sure){R.done={};save();render()}else{w.dataset.sure=1;w.textContent='Tap again to clear research';setTimeout(()=>{if(w.isConnected){delete w.dataset.sure;w.textContent='New wipe'}},3000)}};
+  $('rtree').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;const id=b.dataset.id,set=R.mode==='done'?R.done:R.plan;
+   if(set[id])delete set[id];else set[id]=1;save();
+   b.classList.toggle('done',!!R.done[id]);b.classList.toggle('plan',!!R.plan[id]&&!R.done[id]);$('rsum').innerHTML=resSummary()}}
+
+
+/* ---------- desktop companion: auto roulette tracker ---------- */
+const isLocal=location.protocol==='http:'&&location.hostname==='127.0.0.1';
+let COMP=null,compBusy=false;
+async function api(path,post){const r=await fetch(path,post?{method:'POST',headers:{'X-Hub':'1'}}:{cache:'no-store'});return r.json()}
+function autoCard(){if(!isLocal)return '';const run=COMP&&COMP.logger;
+  const st=!COMP?'Connecting to the companion…':!COMP.loggerFound?'roulette_logger.py wasn’t found in your RobRun folder.':run?'Running. New spins appear here by themselves; the logger’s small window shows what it reads.':'Stopped. Start it before you sit down at the table.';
+  return `<div class="card"><div class="row" style="justify-content:space-between"><div style="flex:1 1 220px"><h3 style="margin:0">Auto tracker <span class="tag" style="font-size:13px;${run?'background:var(--felt);color:#fff;border-color:var(--felt)':''}">${run?'On':'Off'}</span></h3><p class="note" style="margin:4px 0 0">${st}</p></div>
+   <div class="row">${run?'<button class="warn" id="lstop">Stop</button>':'<button class="go" id="lstart">Start auto tracker</button>'}<button class="sm" id="lpick">Pick new box</button>${S.csv.idx>0&&!S.csv.imported?`<button class="sm" id="limp">Import ${S.csv.idx} past spins</button>`:''}</div></div></div>`}
+function autoBind(){const b=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  b('lstart',async()=>{try{await api('/api/logger/start',1)}catch(e){}compPoll()});
+  b('lstop',async()=>{try{await api('/api/logger/stop',1)}catch(e){}compPoll()});
+  b('lpick',async()=>{try{await api('/api/logger/pick',1)}catch(e){}compPoll()});
+  b('limp',async()=>{try{const d=await api('/api/spins?since=0'),rows=d.spins.slice(0,S.csv.idx);if(!rows.length)return;
+   S.runs.unshift({started:Date.parse(rows[0].t)||Date.now(),spins:rows.map(x=>({n:x.n,t:Date.parse(x.t)||0,src:'logger'}))});S.csv.imported=true;save();render()}catch(e){}})}
+async function compPoll(){if(!isLocal||compBusy)return;compBusy=true;let changed=false;
+  try{const s=await api('/api/status'),before=JSON.stringify(COMP);COMP=s;if(before!==JSON.stringify(s))changed=true;
+   const d=await api('/api/spins?since='+(S.csv.idx??0)),sp=S.runs[S.runs.length-1].spins;
+   if(S.csv.idx==null){S.csv.idx=d.total;save();changed=true}
+   else if(d.total<S.csv.idx){let k=S.csv.idx-d.total;while(k-->0&&sp.length&&sp[sp.length-1].src==='logger')sp.pop();S.csv.idx=d.total;save();changed=true}
+   else if(d.spins.length){d.spins.forEach(x=>sp.push({n:x.n,t:Date.parse(x.t)||Date.now(),src:'logger'}));S.csv.idx=d.total;save();changed=true}}
+  catch(e){if(COMP!==null){COMP=null;changed=true}}
+  compBusy=false;if(changed&&cur().id==='roulette')render()}
+if(isLocal){setInterval(compPoll,2000)}
+
+/* ---------- tool registry: add a new tool here ---------- */
+const TOOLS=[
+ {id:'roulette',name:'Roulette',view:rouletteView,bind:rouletteBind},
+ {id:'timers',name:'Timers',view:timersView,bind:timersBind,live:timersLive,dot:()=>S.tm.some(t=>t.end<=Date.now())},
+ {id:'research',name:'Research',view:researchView,bind:researchBind},
+ {id:'jail',name:'Jail years',view:jailView,bind:jailBind},
+ {id:'sell',name:'Selling',view:sellView,bind:sellBind},
+ {id:'wipe',name:'Wipe',view:wipeView,bind:wipeBind,live:wipeLive},
+];
+
+/* ---------- shell ---------- */
+const main=$('main'),nav=$('nav'),ALIAS={weed:'timers',tax:'timers'};
+const cur=()=>{const h=location.hash.slice(1);return TOOLS.find(t=>t.id===(ALIAS[h]||h))||TOOLS[0]};
+function renderNav(){const c=cur();nav.innerHTML=TOOLS.map(t=>`<button class="tab" role="tab" data-id="${t.id}" aria-selected="${t===c}">${t.name}${t.dot&&t.dot()?'<span class="dot"></span>':''}</button>`).join('')}
+nav.onclick=e=>{const b=e.target.closest('.tab');if(b)location.hash=b.dataset.id};
+async function askNotify(){try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}render()}
+function render(){const t=cur();renderNav();main.innerHTML=t.view();t.bind();const n=$('notif');if(n)n.onclick=askNotify}
+addEventListener('hashchange',render);
+let lastW=innerWidth<=600;addEventListener('resize',()=>{const w=innerWidth<=600;if(w!==lastW){lastW=w;if(cur().id==='roulette')render()}});
+setInterval(()=>{timersTick();wipeTick();const t=cur();if(t.live)t.live();renderNav()},1000);
+render();if(isLocal)compPoll();
+
+/* ---------- optional sync across devices (signed-in viewers) ---------- */
+(async()=>{try{const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;
+  const id=await user.id();if(!id)return;const ref=db.collection('data/users/'+id).doc('state');
+  const snap=await ref.get();const d=snap&&(typeof snap.data==='function'?snap.data():snap.data!==undefined?snap.data:snap);
+  if(d&&d.state&&d.updated>S.updated){load(JSON.parse(d.state));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+  dbRef=ref;if(!d||!d.updated||d.updated<S.updated)save();
+  $('sync').textContent='Synced to your account'}catch(e){}})();
+}
+</script>
+</body>
+</html>
