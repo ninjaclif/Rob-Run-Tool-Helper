@@ -28,7 +28,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
 .tab{flex:none;border:0;background:none;color:var(--mute);font-size:20px;font-weight:600;padding:8px 14px;min-height:44px;border-radius:10px;cursor:pointer;position:relative}
 .tab[aria-selected=true]{color:var(--ink);background:var(--card)}
 .tab .dot{position:absolute;top:8px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--due)}
-main{padding:16px max(4vw,14px) 60px;max-width:960px;margin:auto}
+main{padding:16px max(4vw,14px) 60px;max-width:960px;margin:auto}main.tab-research{max-width:1500px}
 h2{font-size:28px;margin:4px 0 10px;line-height:1.1}
 h3{font-size:20px;margin:0 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
@@ -77,9 +77,28 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tile.lock:not(.done){opacity:.75}
 @media(max-width:600px){.tier{grid-template-columns:1fr}.tl{padding:0}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.treecard{padding:8px}
+.treebox{overflow:auto;height:74vh;border-radius:12px;background:radial-gradient(ellipse at 50% 50%,#47474b,#2a2a2d 75%);overscroll-behavior:contain;cursor:grab}
+.tree{position:absolute;left:0;top:0;transform-origin:0 0}
+.lines{position:absolute;inset:0;overflow:visible}
+.ln{fill:none;stroke:#a9a9ad;stroke-width:2;opacity:.6}.ln.done{stroke:#3fbf7f;opacity:1}.ln.inf{stroke-dasharray:5 4}.ln.spine{opacity:.8;stroke:#d8d8dc}.ln.bus{opacity:.75}
+.node{position:absolute;width:116px;height:62px;display:grid;align-content:center;gap:1px;text-align:left;padding:5px 8px;border-radius:6px;font-size:12px;line-height:1.15;background:#6b6b70;border:1px solid #85858a;color:#fff;min-height:0}
+.node .tn{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.node .tc{font-size:11px;color:#dcdcdf}.node .ty{font-size:10px;color:#e6e6e8;font-weight:600}
+.node.jail .ty{color:#ff8a80}
+.node.done{background:#1f7a4d;border-color:#3fbf7f}
+.node.avail{border:2px solid #e0a955}
+.node.locked{background:#3a3a3e;border-color:#4a4a4f;color:#b9b9bd}.node.locked .tc{color:#9a9a9f}
+.node.plan:not(.done){background:#7a5a1e;border-color:#e0a955}
+.node.sel{box-shadow:0 0 0 3px #fff}
+.bcard{position:absolute;width:124px;height:76px;display:grid;place-content:center;text-align:center;gap:2px;background:#f2ede4;color:#1b1a17;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.45);font-size:12px}
+.bcard b{font:800 17px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.bcard.lenny{background:#fffaf2;transform:rotate(-2deg)}
+.detail.pinned{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));max-height:46vh;overflow:auto;z-index:8;margin:0;box-shadow:0 10px 40px rgba(0,0,0,.28)}
+.detail.pinned~#rtree{padding-bottom:46vh}
+.detail .big{font-size:24px}.detail .grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:600px){.detail.pinned{max-height:42vh}.detail .big{font-size:19px}}
 /* timers */
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.timers{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.timers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .tm{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center;margin:0}
 .tm.due{border-color:var(--due);box-shadow:0 0 0 2px var(--due)}
 .tm.late{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
@@ -89,7 +108,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tm .name{border:0;background:none;padding:0;min-height:30px;font-weight:600}
 .tm .sub{font-size:13px;color:var(--mute)}
 .tm .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
-.tm .acts button{flex:1}
+.tm .acts button{flex:1;white-space:nowrap;padding:0 10px}
 .res{font-family:"Barlow Condensed",sans-serif;font-size:clamp(36px,9vw,72px);font-weight:800;line-height:1}
 .banner{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;background:var(--due);color:#fff;font-weight:600;padding:12px 18px;border-radius:14px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .banner button{margin-left:10px;min-height:36px;background:#fff;color:#1b1a17;border:0}
@@ -116,7 +135,7 @@ const dfmt=t=>new Date(t).toLocaleString([], {weekday:'short',month:'short',day:
 /* ---------- game data (fan sites; check in game) ---------- */
 const PRINTERS=[['0','None'],['15','Green (+15%)'],['25','Gold (+25%)']];
 const BENCH={
- weed:{label:'Weed (Grow Table)',verb:'Planted',ready:'ready to harvest',color:'var(--felt)',
+ weed:{label:'Weed (Grow Table)',verb:'Planted',again:'Harvested',ready:'ready to harvest',color:'var(--felt)',
   opts:[{k:'fan',t:'check',l:'Fan (−12%)'},{k:'pump',t:'check',l:'Water Pump (−14%)'},{k:'uv',t:'check',l:'UV Lamp (−24%)'}],
   min:c=>60*(1-(c.fan?.12:0)-(c.pump?.14:0)-(c.uv?.24:0)),
   sum:c=>[c.fan&&'Fan',c.pump&&'Pump',c.uv&&'UV'].filter(Boolean).join(' + ')||'No equipment'},
@@ -141,183 +160,183 @@ const BENCH={
  clan:{label:'Clan business tax',verb:'Collected',ready:'clan business tax ready. It doesn’t stack, collect now',color:'var(--red)',opts:[],
   min:()=>180,sum:()=>'3 h, doesn’t stack',late:true},
 };
-const RES=`Documents|0|Land Plot Title (level 1)|50000|
-Documents|0|Settlement Title (level 1)|100000|
-Documents|1|Police Badge I|30000|
-Documents|1|Land Plot Title (level 2)|200000|
-Documents|1|Settlement Title (level 2)|500000|
-Documents|2|Police Badge II|200000|
-Documents|2|Land Plot Title (level 3)|1000000|
-Documents|2|Settlement Title (level 3)|2000000|
-Documents|3|Police Badge III|500000|
-Vehicles|1|Trunk Bags|20000|
-Vehicles|1|ECU|30000|
-Vehicles|1|Fukurou Tensa|50000|
-Vehicles|1|Longhorn Van|50000|
-Vehicles|2|Racing Rotor|100000|75
-Vehicles|2|Steering Rack|100000|
-Vehicles|2|Turbo Kit|110000|
-Vehicles|2|Intercooler|120000|
-Vehicles|2|Large Trunk Bags|130000|
-Vehicles|2|Cargo Rack|150000|
-Vehicles|2|Improved ECU|160000|
-Vehicles|2|Royal E|200000|
-Vehicles|2|Longhorn Titan|200000|
-Vehicles|3|Improved Intercooler|200000|
-Vehicles|3|Police Radio (vehicle)|200000|275
-Vehicles|3|Improved Turbo Kit|210000|
-Vehicles|3|Reinforced Steering Rack|220000|
-Vehicles|3|Spacious Trunk Bags|220000|
-Vehicles|3|Reinforced Cargo Rack|250000|
-Vehicles|3|High-performance ECU|260000|
-Vehicles|3|Longhorn Wild|500000|
-Vehicles|3|Royal J|500000|
-Vehicles|3|Buletti Soltempra|2000000|
-Vehicles|3|Romanov R8|2000000|
-Construction|1|Trailer|0|
-Construction|1|Car Lift|5000|
-Construction|1|Electronic Fuse I|10000|
-Construction|1|Car Garage|10000|
-Construction|1|Alarm System (location)|15000|105
-Construction|1|Mesh Fence|25000|
-Construction|1|Workshop|125000|
-Construction|1|Warehouse|130000|
-Construction|2|Alarm System (personal)|25000|
-Construction|2|Large Car Garage|40000|
-Construction|2|Alarm System (clan)|50000|
-Construction|2|Metal Fence|100000|
-Construction|2|Electronic Fuse II|150000|
-Construction|2|Small House|200000|
-Construction|2|Helipad|200000|
-Construction|3|Concrete Fence|200000|
-Construction|3|Defense Module III|500000|
-Furnishings|1|Cargo Workbench|5000|
-Furnishings|1|First Aid Cabinet|5000|
-Furnishings|1|Collection Table|5000|
-Furnishings|1|Banknote Counter|10000|
-Furnishings|1|Small Rack|12000|
-Furnishings|1|Label Printer (green)|15000|
-Furnishings|1|Small Nightstand|15000|
-Furnishings|1|Locksmith Tools*|20000|
-Furnishings|1|Contraband Workbench|20000|
-Furnishings|1|Additional Collection|25000|
-Furnishings|1|Small Security Cabinet|40000|30
-Furnishings|1|Small Safe|50000|
-Furnishings|2|Medium Rack|25000|
-Furnishings|2|Medium Nightstand|30000|
-Furnishings|2|Cargo Saw*|45000|
-Furnishings|2|Laundering speed-up II*|50000|
-Furnishings|2|Special Collection|50000|
-Furnishings|2|Medium Security Cabinet|90000|140
-Furnishings|2|Medium Safe|100000|
-Furnishings|2|Tool Box +1 slot*|150000|
-Furnishings|3|Large Rack|45000|
-Furnishings|3|Large Nightstand|50000|
-Furnishings|3|Label Printer (gold)*|75000|
-Furnishings|3|Unique Collection|100000|
-Furnishings|3|Bench Vise*|100000|
-Furnishings|3|Large Security Cabinet|130000|500
-Furnishings|3|Laundering speed-up III*|150000|
-Furnishings|3|Large Safe|150000|
-Furnishings|3|Tool Box +2 slots*|300000|
-Weapons|0|DP-9 Mk1|0|
-Weapons|0|Harris 500 Mk1|15000|
-Weapons|0|MC-10 Mk1|15000|
-Weapons|1|CB45 Mk1|15000|15
-Weapons|1|DP-9 Mk2|25000|
-Weapons|1|KL-545 Mk1|25000|
-Weapons|1|Harris 500 Mk2|30000|
-Weapons|1|MC-10 Mk2|30000|
-Weapons|1|CB45 Mk2|30000|25
-Weapons|1|KL-545 Mk2|50000|
-Weapons|2|Harris 500 Mk3|60000|
-Weapons|2|MC-10 Mk3|60000|
-Weapons|2|CB45 Mk3|60000|35
-Weapons|2|LBR-44 Mk1|100000|
-Weapons|2|KL-545 Mk3|100000|
-Weapons|2|STAR-H Mk1|100000|180
-Weapons|2|ORDR-12 Mk1|160000|
-Weapons|2|JP-7 Mk1|160000|
-Weapons|2|LBR-44 Mk2|200000|
-Weapons|2|RC 5.56 Mk1|200000|
-Weapons|2|STAR-H Mk2|200000|190
-Weapons|2|ORDR-12 Mk2|320000|
-Weapons|2|JP-7 Mk2|320000|
-Weapons|2|RC 5.56 Mk2|400000|
-Weapons|3|DRM-14 Mk1|200000|950
-Weapons|3|Vulture 50 Mk1|300000|
-Weapons|3|TAG-12K Mk1|400000|
-Weapons|3|AP Scalar Mk1|400000|
-Weapons|3|SR Reaper Mk1|400000|
-Weapons|3|STAR-H Mk3|400000|200
-Weapons|3|DRM-14 Mk2|400000|975
-Weapons|3|Vulture 50 Mk2|600000|
-Weapons|3|ORDR-12 Mk3|640000|
-Weapons|3|JP-7 Mk3|640000|
-Weapons|3|TAG-12K Mk2|800000|
-Weapons|3|AP Scalar Mk2|800000|
-Weapons|3|RC 5.56 Mk3|800000|
-Weapons|3|SR Reaper Mk2|800000|
-Weapons|3|DRM-14 Mk3|800000|1000
-Weapons|3|TAG-12K Mk3|1600000|
-Weapons|3|AP Scalar Mk3|1600000|
-Weapons|3|SR Reaper Mk3|1600000|
-Production|1|Lab Table|10000|
-Production|1|Reactor add-on (engine)*|10000|
-Production|1|Industrial Freezer I|15000|
-Production|1|Chemical Reactor I|20000|
-Production|1|Grow Table|30000|
-Production|1|Fan|100000|
-Production|1|Grow Room|150000|
-Production|1|Chemical Laboratory|160000|
-Production|2|Cargo opening extra slot II*|15000|335
-Production|2|Industrial Freezer II|30000|
-Production|2|Freezer add-on (evaporator)*|40000|
-Production|2|Reactor add-on (thermometer)*|50000|
-Production|2|Chemical Reactor II|150000|
-Production|2|Water Pump|200000|
-Production|3|Industrial Freezer III|100000|
-Production|3|Freezer add-on (refrigerant)*|100000|
-Production|3|Chemical Converter*|150000|
-Production|3|Chemical Reactor III|350000|
-Production|3|UV Lamp|500000|
-Gear|0|Backpack II|5000|
-Gear|0|Light Body Armor|5000|
-Gear|0|Steel Plate|5000|
-Gear|0|Belt I|5000|
-Gear|0|Painkillers|10000|
-Gear|1|AFAK|5000|5
-Gear|1|Belt II|10000|
-Gear|1|Medium Body Armor|15000|
-Gear|1|Flash Grenade|25000|
-Gear|2|Painkillers II|20000|
-Gear|2|Belt III|25000|
-Gear|2|Injector|25000|
-Gear|2|Backpack III|35000|
-Gear|2|Frag Grenade|75000|
-Gear|2|Assault Body Armor|250000|
-Gear|3|Belt IV|50000|
-Gear|3|Injector II|50000|
-Gear|3|Armor Plate 2|100000|225
-Gear|3|Backpack IV|150000|
-Gear|3|Heavy Body Armor|500000|
-Gadgets|0|Action Camera|5000|
-Gadgets|0|Lockpick|5000|
-Gadgets|2|Code Tablet|25000|
-Gadgets|2|Police Radio (gadget)|25000|60
-Gadgets|2|Action Camera II|35000|
-Gadgets|2|USB Hacking Tool|50000|
-Gadgets|2|Master Key|50000|
-Gadgets|2|Cargo Manifest II|50000|410
-Gadgets|2|Mini Drill|100000|
-Gadgets|3|Action Camera III|80000|
-Gadgets|3|Deposit Box Keys|100000|`.split("\n").map(l=>{const[b,t,n,c,y]=l.split("|");return{b,t:+t,n,c:+c,y:+y||0,id:(b+"-"+t+"-"+n).replace(/[^A-Za-z0-9]+/g,"-")}});
+const RES=`Documents|0|Land Plot Title (level 1)|50000||||1
+Documents|0|Settlement Title (level 1)|100000|||200000|
+Documents|1|Police Badge I|30000||||1
+Documents|1|Land Plot Title (level 2)|200000||Land Plot Title (level 1)|800000|
+Documents|1|Settlement Title (level 2)|500000||Settlement Title (level 1)||1
+Documents|2|Police Badge II|200000||Police Badge I||1
+Documents|2|Land Plot Title (level 3)|1000000||Land Plot Title (level 2)|2000000|
+Documents|2|Settlement Title (level 3)|2000000||Settlement Title (level 2)||1
+Documents|3|Police Badge III|500000||Police Badge II||1
+Vehicles|1|Trunk Bags|20000||Longhorn Van|1200|
+Vehicles|1|ECU|30000||Fukurou Tensa|14000|
+Vehicles|1|Fukurou Tensa|50000|||200000|
+Vehicles|1|Longhorn Van|50000|||180000|
+Vehicles|2|Racing Rotor|100000|75|Steering Rack|61500|
+Vehicles|2|Steering Rack|100000||Fukurou Tensa|68000|
+Vehicles|2|Turbo Kit|110000||Royal E|79500|
+Vehicles|2|Intercooler|120000||Fukurou Tensa|72000|
+Vehicles|2|Large Trunk Bags|130000||Trunk Bags|70500|
+Vehicles|2|Cargo Rack|150000||Longhorn Titan|86500|
+Vehicles|2|Improved ECU|160000||ECU|75000|
+Vehicles|2|Royal E|200000||Fukurou Tensa|1000000|
+Vehicles|2|Longhorn Titan|200000||Longhorn Van|900000|
+Vehicles|3|Improved Intercooler|200000||Intercooler|270000|
+Vehicles|3|Police Radio (vehicle)|200000|275|Longhorn Titan|300000|
+Vehicles|3|Improved Turbo Kit|210000||Turbo Kit|238000|
+Vehicles|3|Reinforced Steering Rack|220000||Steering Rack|270000|
+Vehicles|3|Spacious Trunk Bags|220000||Large Trunk Bags|270000|
+Vehicles|3|Reinforced Cargo Rack|250000||Cargo Rack|350000|
+Vehicles|3|High-performance ECU|260000||Improved ECU|330000|
+Vehicles|3|Longhorn Wild|500000||Royal E|4500000|
+Vehicles|3|Royal J|500000||Longhorn Titan|4000000|
+Vehicles|3|Buletti Soltempra|2000000||Longhorn Wild|10000000|
+Vehicles|3|Romanov R8|2000000|||10000000|1
+Construction|1|Trailer|0|||10000|
+Construction|1|Car Lift|5000||||1
+Construction|1|Electronic Fuse I|10000|||20000|
+Construction|1|Car Garage|10000||Car Lift|25000|
+Construction|1|Alarm System (location)|15000|105|Electronic Fuse I|30000|
+Construction|1|Mesh Fence|25000|||15000|
+Construction|1|Workshop|125000||Car Lift|75000|
+Construction|1|Warehouse|130000||Workshop|100000|
+Construction|2|Alarm System (personal)|25000||Electronic Fuse I|60000|
+Construction|2|Large Car Garage|40000||Car Garage|70000|
+Construction|2|Alarm System (clan)|50000||Alarm System (location)|200000|1
+Construction|2|Metal Fence|100000||Mesh Fence|50000|
+Construction|2|Electronic Fuse II|150000||Electronic Fuse I|100000|
+Construction|2|Small House|200000||Trailer|600000|
+Construction|2|Helipad|200000||Large Car Garage|500000|
+Construction|3|Concrete Fence|200000||Metal Fence|500000|
+Construction|3|Defense Module III|500000||Electronic Fuse II||1
+Furnishings|1|Cargo Workbench|5000||||1
+Furnishings|1|First Aid Cabinet|5000|||15000|
+Furnishings|1|Collection Table|5000|||15000|
+Furnishings|1|Banknote Counter|10000|||30000|
+Furnishings|1|Small Rack|12000|||3500|
+Furnishings|1|Label Printer (green)|15000||Contraband Workbench|30000|
+Furnishings|1|Small Nightstand|15000|||4000|
+Furnishings|1|Locksmith Tools*|20000||Cargo Workbench||1
+Furnishings|1|Contraband Workbench|20000|||20000|
+Furnishings|1|Additional Collection|25000||Collection Table|34000|
+Furnishings|1|Small Security Cabinet|40000|30|Small Rack|30300|
+Furnishings|1|Small Safe|50000||Small Nightstand|32000|
+Furnishings|2|Medium Rack|25000||Small Rack|26500|
+Furnishings|2|Medium Nightstand|30000||Small Nightstand|29200|
+Furnishings|2|Cargo Saw*|45000||Cargo Workbench||1
+Furnishings|2|Laundering speed-up II*|50000||Banknote Counter||1
+Furnishings|2|Special Collection|50000||Additional Collection|100000|
+Furnishings|2|Medium Security Cabinet|90000|140|Small Security Cabinet|70000|
+Furnishings|2|Medium Safe|100000||Small Safe|68000|
+Furnishings|2|Tool Box +1 slot*|150000||Contraband Workbench||1
+Furnishings|3|Large Rack|45000||Medium Rack|46500|
+Furnishings|3|Large Nightstand|50000||Medium Nightstand|45400|
+Furnishings|3|Label Printer (gold)*|75000||Label Printer (green)||1
+Furnishings|3|Unique Collection|100000||Special Collection|250000|
+Furnishings|3|Bench Vise*|100000||Cargo Workbench||1
+Furnishings|3|Large Security Cabinet|130000|500|Medium Security Cabinet|132000|
+Furnishings|3|Laundering speed-up III*|150000||Laundering speed-up II||1
+Furnishings|3|Large Safe|150000||Medium Safe|127000|
+Furnishings|3|Tool Box +2 slots*|300000||Tool Box +1 slot||1
+Weapons|0|DP-9 Mk1|0|||300|
+Weapons|0|Harris 500 Mk1|15000|||3500|
+Weapons|0|MC-10 Mk1|15000|||3500|
+Weapons|1|CB45 Mk1|15000|15|MC-10 Mk1|3780|
+Weapons|1|DP-9 Mk2|25000||DP-9 Mk1||1
+Weapons|1|KL-545 Mk1|25000|||6000|1
+Weapons|1|Harris 500 Mk2|30000||Harris 500 Mk1|3500|
+Weapons|1|MC-10 Mk2|30000||MC-10 Mk1|3500|
+Weapons|1|CB45 Mk2|30000|25|CB45 Mk1|3780|
+Weapons|1|KL-545 Mk2|50000||KL-545 Mk1|6000|
+Weapons|2|Harris 500 Mk3|60000||Harris 500 Mk2|3500|
+Weapons|2|MC-10 Mk3|60000||MC-10 Mk2|3500|
+Weapons|2|CB45 Mk3|60000|35|CB45 Mk2|3780|
+Weapons|2|LBR-44 Mk1|100000||DP-9 Mk1|20000|
+Weapons|2|KL-545 Mk3|100000||KL-545 Mk2|6000|
+Weapons|2|STAR-H Mk1|100000|180|KL-545 Mk1|27500|
+Weapons|2|ORDR-12 Mk1|160000||Harris 500 Mk1|28000|
+Weapons|2|JP-7 Mk1|160000||MC-10 Mk1|29000|
+Weapons|2|LBR-44 Mk2|200000||LBR-44 Mk1||1
+Weapons|2|RC 5.56 Mk1|200000||KL-545 Mk1|32000|
+Weapons|2|STAR-H Mk2|200000|190|STAR-H Mk1|27500|
+Weapons|2|ORDR-12 Mk2|320000||ORDR-12 Mk1|28000|
+Weapons|2|JP-7 Mk2|320000||JP-7 Mk1|29000|
+Weapons|2|RC 5.56 Mk2|400000||RC 5.56 Mk1|32000|
+Weapons|3|DRM-14 Mk1|200000|950|RC 5.56 Mk1|103500|
+Weapons|3|Vulture 50 Mk1|300000||||1
+Weapons|3|TAG-12K Mk1|400000||||1
+Weapons|3|AP Scalar Mk1|400000||JP-7 Mk1|115000|
+Weapons|3|SR Reaper Mk1|400000||RC 5.56 Mk1|120000|
+Weapons|3|STAR-H Mk3|400000|200|STAR-H Mk2|27500|
+Weapons|3|DRM-14 Mk2|400000|975|DRM-14 Mk1||1
+Weapons|3|Vulture 50 Mk2|600000||Vulture 50 Mk1||1
+Weapons|3|ORDR-12 Mk3|640000||ORDR-12 Mk2|28000|
+Weapons|3|JP-7 Mk3|640000||JP-7 Mk2|29000|
+Weapons|3|TAG-12K Mk2|800000||TAG-12K Mk1||1
+Weapons|3|AP Scalar Mk2|800000||AP Scalar Mk1|115000|
+Weapons|3|RC 5.56 Mk3|800000||RC 5.56 Mk2|32000|
+Weapons|3|SR Reaper Mk2|800000||SR Reaper Mk1|120000|
+Weapons|3|DRM-14 Mk3|800000|1000|DRM-14 Mk2||1
+Weapons|3|TAG-12K Mk3|1600000||TAG-12K Mk2||1
+Weapons|3|AP Scalar Mk3|1600000||AP Scalar Mk2|115000|
+Weapons|3|SR Reaper Mk3|1600000||SR Reaper Mk2|120000|
+Production|1|Lab Table|10000||||1
+Production|1|Reactor add-on (engine)*|10000||Chemical Reactor I||1
+Production|1|Industrial Freezer I|15000||Chemical Reactor I|20000|
+Production|1|Chemical Reactor I|20000||||1
+Production|1|Grow Table|30000||Grow Room|40000|
+Production|1|Fan|100000||Grow Table|25000|
+Production|1|Grow Room|150000|||100000|
+Production|1|Chemical Laboratory|160000|||110000|
+Production|2|Cargo opening extra slot II*|15000|335|Bench Vise||1
+Production|2|Industrial Freezer II|30000||Industrial Freezer I|90000|
+Production|2|Freezer add-on (evaporator)*|40000||Industrial Freezer I||1
+Production|2|Reactor add-on (thermometer)*|50000||Chemical Reactor II||1
+Production|2|Chemical Reactor II|150000||Chemical Reactor I||1
+Production|2|Water Pump|200000||Fan|70000|
+Production|3|Industrial Freezer III|100000||Industrial Freezer II|250000|1
+Production|3|Freezer add-on (refrigerant)*|100000||Industrial Freezer II||1
+Production|3|Chemical Converter*|150000||Chemical Reactor III||1
+Production|3|Chemical Reactor III|350000||Chemical Reactor II||1
+Production|3|UV Lamp|500000||Water Pump|250000|
+Gear|0|Backpack II|5000||||1
+Gear|0|Light Body Armor|5000|||4000|
+Gear|0|Steel Plate|5000||Light Body Armor|1000|
+Gear|0|Belt I|5000||||1
+Gear|0|Painkillers|10000||Belt I|500|
+Gear|1|AFAK|5000|5|Painkillers|500|
+Gear|1|Belt II|10000||Belt I||1
+Gear|1|Medium Body Armor|15000||Light Body Armor|15000|
+Gear|1|Flash Grenade|25000||Belt II|4000|
+Gear|2|Painkillers II|20000||Painkillers||1
+Gear|2|Belt III|25000||Belt II||1
+Gear|2|Injector|25000||Painkillers II|2000|
+Gear|2|Backpack III|35000||Backpack II||1
+Gear|2|Frag Grenade|75000|||14960|1
+Gear|2|Assault Body Armor|250000||Medium Body Armor|70000|
+Gear|3|Belt IV|50000||Belt III||1
+Gear|3|Injector II|50000||Injector||1
+Gear|3|Armor Plate 2|100000|225|Steel Plate||1
+Gear|3|Backpack IV|150000||Backpack III||1
+Gear|3|Heavy Body Armor|500000||Assault Body Armor|140000|
+Gadgets|0|Action Camera|5000|||15000|
+Gadgets|0|Lockpick|5000|||99|
+Gadgets|2|Code Tablet|25000||Action Camera|20000|
+Gadgets|2|Police Radio (gadget)|25000|60||10000|
+Gadgets|2|Action Camera II|35000||Action Camera||1
+Gadgets|2|USB Hacking Tool|50000||Code Tablet|50000|
+Gadgets|2|Master Key|50000||Lockpick|55000|
+Gadgets|2|Cargo Manifest II|50000|410|||1
+Gadgets|2|Mini Drill|100000||Lockpick|18000|
+Gadgets|3|Action Camera III|80000||Action Camera II||1
+Gadgets|3|Deposit Box Keys|100000||USB Hacking Tool|100000|`.split("\n").map(l=>{const[b,t,n,c,y,p,buy,inf]=l.split("|");return{b,t:+t,n,c:+c,y:+y||0,p,buy:+buy||0,inf:!!inf,id:(b+"-"+t+"-"+n).replace(/[^A-Za-z0-9]+/g,"-")}});
 const SHIP=RES.filter(r=>r.y).sort((a,b)=>a.y-b.y).map(r=>[r.n,r.y]);
 const YEAR=500000,MAXY=40,WIPE=7*864e5;
 
 /* ---------- state ---------- */
 const fresh=()=>({updated:0,runs:[{started:Date.now(),spins:[]}],tm:[],last:{},hotWin:100,
-  jail:{years:0,lenny:false,payLenny:false,cash:0,bank:0,items:[]},wipe:{openAt:0,warned:false,done:false},res:{done:{},plan:{},mode:'done',branch:'All'},sell:{rows:[],pct:35,target:0,tprice:0},csv:{idx:null,imported:false}});
+  jail:{years:0,lenny:false,payLenny:false,cash:0,bank:0,items:[]},wipe:{openAt:0,warned:false,done:false},res:{done:{},plan:{},branch:'All',sel:null,zoom:.7,scroll:null},sell:{rows:[],pct:35,target:0,tprice:0},csv:{idx:null,imported:false}});
 let S=fresh();
 function load(j){if(!j||!j.runs)return;const f=fresh();S=Object.assign(f,j);S.jail=Object.assign(f.jail,j.jail);S.res=Object.assign(f.res,j.res);S.sell=Object.assign(f.sell,j.sell);S.csv=Object.assign(f.csv,j.csv);S.wipe=Object.assign(f.wipe,j.wipe);
   if(j.timers&&!j.tm){S.tm=[];(j.timers.weed||[]).forEach(t=>S.tm.push({id:Math.random().toString(36).slice(2),b:'weed',cfg:{},name:t.name,min:t.min,end:t.end,fired:t.fired}));
@@ -413,10 +432,10 @@ function timerCard(t){const B=BENCH[t.b]||BENCH.settle,left=t.end-Date.now(),due
   return `<div class="card tm${due?(late?' late':' due'):''}" data-id="${t.id}">
    <svg class="ring" viewBox="0 0 86 86"><circle cx="43" cy="43" r="36" fill="none" stroke="var(--line)" stroke-width="9"/>
    <circle class="arc" cx="43" cy="43" r="36" fill="none" stroke="${due?(late?'var(--red)':'var(--due)'):B.color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="${226.2*(1-p)}" transform="rotate(-90 43 43)"/></svg>
-   <div><input class="name" value="${esc(t.name)}" aria-label="Timer name"><div class="sub">${esc(B.label)} · ${esc(t.sum||'')} · ${mins(t.min)}</div>
+   <div><input class="name" value="${esc(t.name)}" aria-label="Timer name"><div class="sub">${t.name.includes(B.label)?'':esc(B.label)+' · '}${esc(t.sum||'')} · ${mins(t.min)}</div>
    <div class="big">${due?(late?'Late '+fmt(-left):'Ready'):fmt(left)}</div>
    <div class="sub">${due?'ready since':'ready at'} ${tfmt(t.end)}</div></div>
-   <div class="acts"><button class="again go">${B.verb} again</button><button class="del warn">Remove</button></div></div>`}
+   <div class="acts"><button class="again go">${B.again||B.verb+' again'}</button><button class="del warn">Remove</button></div></div>`}
 function timersBind(){
   const rememb=()=>{const c={};document.querySelectorAll('#opts [data-k]').forEach(el=>c[el.dataset.k]=el.type==='checkbox'?el.checked:el.value);
    S.last[draft.b]={cfg:c,custom:$('custom').value};save();$('dmin').textContent=mins(draftMin());$('custom').placeholder=BENCH[draft.b].min(c)};
@@ -541,37 +560,111 @@ function wipeTick(){const w=S.wipe;if(!w.openAt)return;const left=w.openAt+WIPE-
   if(left<=0&&!w.done){w.done=true;save();alertDue('Your server has wiped.')}}
 
 
-/* ---------- research tracker ---------- */
+/* ---------- research tree ---------- */
 const BR=['Documents','Vehicles','Construction','Furnishings','Weapons','Production','Gear','Gadgets'];
+const clean=n=>n.replace(/\*$/,'');
+const BYN=Object.fromEntries(RES.map(r=>[clean(r.n),r]));
+const PAR=r=>r.p?BYN[r.p]||null:null;
+const KIDS={};RES.forEach(r=>{const p=PAR(r);if(p)(KIDS[p.id]=KIDS[p.id]||[]).push(r)});
+const BYID=Object.fromEntries(RES.map(r=>[r.id,r]));
+const anc=r=>{const a=[];let p=PAR(r);while(p){a.push(p);p=PAR(p)}return a};
+const desc=r=>{const out=[];(KIDS[r.id]||[]).forEach(k=>{out.push(k,...desc(k))});return out};
 const resValue=()=>RES.reduce((a,r)=>a+(S.res.done[r.id]?r.c:0),0);
-function resSummary(){const R=S.res,v=resValue(),n=RES.filter(r=>R.done[r.id]).length,pl=RES.filter(r=>R.plan[r.id]&&!R.done[r.id]),pc=pl.reduce((a,r)=>a+r.c,0);
-  return `<div class="grid2"><div><div class="sub" style="color:var(--mute);font-size:14px">Research value this wipe</div><div class="res num" style="font-size:clamp(34px,7vw,52px)">${money(v)}</div>
-   <p style="margin:4px 0 0">= <b class="num">${(v/YEAR).toFixed(1)}</b> jail years of value · ${n} of ${RES.length} researched</p></div>
-   <div><div class="sub" style="color:var(--mute);font-size:14px">Plan still to research</div><div class="res num" style="font-size:clamp(34px,7vw,52px)">${money(pc)}</div>
-   <p style="margin:4px 0 0">${pl.length} item${pl.length===1?'':'s'} · adds ${(pc/YEAR).toFixed(1)} years of value</p></div></div>`}
-function tile(r){const R=S.res,lock=r.y&&(+S.jail.years||0)<r.y;
-  return `<button class="tile${R.done[r.id]?' done':''}${R.plan[r.id]&&!R.done[r.id]?' plan':''}${lock?' lock':''}" data-id="${r.id}"><span class="tn">${esc(r.n)}</span><span class="tc num">${r.c?money(r.c):'Free'}</span>${r.y?`<span class="ty${lock?'':' met'}">${lock?'Needs '+r.y+' jail yrs':r.y+' jail yrs · met'}</span>`:''}</button>`}
-function researchView(){const R=S.res,bs=R.branch==='All'?BR:[R.branch];
+const isAvail=r=>!S.res.done[r.id]&&(!PAR(r)||S.res.done[PAR(r).id]);
+function planSet(){const D=S.res.done,set=new Map();RES.filter(r=>S.res.plan[r.id]).forEach(g=>{[g,...anc(g)].forEach(x=>{if(!D[x.id])set.set(x.id,x)})});return[...set.values()]}
+function resSummary(){const v=resValue(),n=RES.filter(r=>S.res.done[r.id]).length,ps=planSet(),pc=ps.reduce((a,r)=>a+r.c,0),
+  goals=RES.filter(r=>S.res.plan[r.id]),buy=goals.reduce((a,r)=>a+r.buy,0);
+  return `<div class="grid3"><div>${lbl('Research value this wipe')}<div class="big num">${money(v)}</div><p class="note" style="margin:4px 0 0">${(v/YEAR).toFixed(1)} jail years of value · ${n} of ${RES.length} researched</p></div>
+   <div>${lbl('Plan: research needed')}<div class="big num">${money(pc)}</div><p class="note" style="margin:4px 0 0">${goals.length} goal${goals.length===1?'':'s'} · ${ps.length} step${ps.length===1?'':'s'} in order</p></div>
+   <div>${lbl('Plan: purchase needed')}<div class="big num">${money(buy)}</div><p class="note" style="margin:4px 0 0">buying each goal once</p></div></div>`}
+function nodeCls(r){const R=S.res,lock=r.y&&(+S.jail.years||0)<r.y;
+  return 'node'+(R.done[r.id]?' done':isAvail(r)?' avail':' locked')+(R.plan[r.id]||planSet().some(x=>x.id===r.id)&&!R.done[r.id]?' plan':'')+(lock?' jail':'')+(R.sel===r.id?' sel':'')}
+const NW=116,NH=62,GX=12,GY=34,CW=124,CH=76,RG=40,BG=70,MG=50,E=CH;
+const ORDER=[['Documents',-1],['Vehicles',1],['Construction',-1],['LENNY',0],['Furnishings',-1],['Weapons',1],['Production',-1],['Gear',1],['Gadgets',-1]];
+const BLABEL={Furnishings:'Furniture',Gear:'Equipment'};
+function treeLay(b){const items=RES.filter(r=>r.b===b),pos={};let cur=0,D=0;
+  const ord=(x,y)=>x.t-y.t||x.c-y.c;
+  const roots=items.filter(r=>!PAR(r)||PAR(r).b!==b).sort(ord);
+  const lay=(r,d)=>{const ks=(KIDS[r.id]||[]).filter(k=>k.b===b).sort(ord);let x;D=Math.max(D,d);
+   if(!ks.length)x=cur++;else{const xs=ks.map(k=>lay(k,d+1));x=(xs[0]+xs[xs.length-1])/2}
+   pos[r.id]={x,d};return x};
+  roots.forEach(r=>lay(r,0));
+  return{items,pos,roots,leaves:cur,D}}
+let MAP=null,DRAG=null;const HOLD={t:0,fired:false};
+addEventListener('pointermove',e=>{if(DRAG){DRAG.box.scrollLeft=DRAG.l-(e.clientX-DRAG.x);DRAG.box.scrollTop=DRAG.t-(e.clientY-DRAG.y)}});addEventListener('pointerup',()=>{if(DRAG){DRAG.box.style.cursor='';DRAG=null}});
+function mapLayout(){let up=MG,down=MG,lenny=0;const trees=[];
+  ORDER.forEach(([b,side])=>{if(!side){const x=Math.max(up,down);lenny=x;up=down=x+CW+BG;return}
+   const L=treeLay(b),tw=L.leaves*(NW+GX)-GX,w=Math.max(tw,CW),start=side<0?up:down;
+   trees.push({b,side,L,start,off:(w-tw)/2});if(side<0)up=start+w+BG;else down=start+w+BG});
+  const upD=Math.max(...trees.filter(t=>t.side<0).map(t=>t.L.D+1)),dnD=Math.max(...trees.filter(t=>t.side>0).map(t=>t.L.D+1));
+  const sy=MG+upD*(NH+GY)-GY+RG+E,W=Math.max(up,down)-BG+MG,H=sy+E+RG+dnD*(NH+GY)-GY+MG;
+  const P={};trees.forEach(t=>t.L.items.forEach(r=>{const p=t.L.pos[r.id];P[r.id]={x:t.start+t.off+p.x*(NW+GX),
+   y:t.side<0?sy-E-RG-NH-p.d*(NH+GY):sy+E+RG+p.d*(NH+GY)}}));
+  trees.forEach(t=>{const rx=t.L.roots.map(r=>P[r.id].x+NW/2);t.cx=rx.length?(Math.min(...rx)+Math.max(...rx))/2:t.start+CW/2;t.rx=rx});
+  return MAP={trees,P,W,H,sy,lenny}}
+function mapHTML(){const M=mapLayout(),z=+S.res.zoom||.7,P=M.P,sy=M.sy;let ln='';
+  M.trees.forEach(t=>{const s=t.side,ce=sy+s*E,bus=ce+s*RG/2,rootEdge=sy+s*(E+RG);
+   if(t.rx.length){ln+=`<path class="ln bus" d="M${t.cx} ${ce}V${bus}M${Math.min(...t.rx)} ${bus}H${Math.max(...t.rx)}${t.rx.map(x=>`M${x} ${bus}V${rootEdge}`).join('')}"/>`}
+   t.L.items.forEach(r=>{const p=PAR(r);if(!p||!P[p.id]||p.b!==t.b)return;const a=P[p.id],c=P[r.id],px=a.x+NW/2,cx=c.x+NW/2;
+    const py=s<0?a.y:a.y+NH,cy=s<0?c.y+NH:c.y,mid=py+s*GY/2;
+    ln+=`<path d="M${px} ${py}V${mid}H${cx}V${cy}" class="ln${S.res.done[r.id]?' done':''}${r.inf?' inf':''}"/>`})});
+  const nodes=RES.filter(r=>P[r.id]).map(r=>{const p=P[r.id],lock=r.y&&(+S.jail.years||0)<r.y;
+   return `<button class="${nodeCls(r)}" data-id="${r.id}" style="left:${p.x}px;top:${p.y}px"><span class="tn">${esc(r.n)}</span><span class="tc num">${r.c?money(r.c):'Free'}</span>${r.y?`<span class="ty">${lock?'Needs ':''}${r.y} yrs</span>`:''}</button>`}).join('');
+  const cards=M.trees.map(t=>{const sum=t.L.items.filter(r=>S.res.done[r.id]).reduce((a,r)=>a+r.c,0);
+   return `<div class="bcard" id="bc-${t.b}" style="left:${t.cx-CW/2}px;top:${t.side<0?sy-E:sy+E-CH}px"><b>${BLABEL[t.b]||t.b}</b><span class="num">${money(sum)}</span></div>`}).join('')+
+   `<div class="bcard lenny" style="left:${M.lenny}px;top:${sy-CH/2-8}px;height:${CH+16}px"><b>Lenny</b><span>Larry’s laptop</span></div>`;
+  return `<div class="treebox" id="tbox"><div style="width:${M.W*z}px;height:${M.H*z}px;position:relative"><div class="tree" style="width:${M.W}px;height:${M.H}px;transform:scale(${z})">
+   <svg width="${M.W}" height="${M.H}" class="lines"><path class="ln spine" d="M0 ${sy}H${M.W}"/>${ln}</svg>${cards}${nodes}</div></div></div>`}
+function detailHTML(){const r=BYID[S.res.sel];if(!r)return '<p class="note" style="margin:0">Right-click an item (or press and hold on a phone) to see what it needs, what it unlocks and what it costs to reach.</p>';
+  const R=S.res,p=PAR(r),ks=KIDS[r.id]||[],need=[r,...anc(r)].filter(x=>!R.done[x.id]),cost=need.reduce((a,x)=>a+x.c,0),lock=r.y&&(+S.jail.years||0)<r.y;
+  const link=x=>`<button class="sm" data-go="${x.id}">${esc(x.n)}</button>`;
+  return `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">${esc(r.n)}</h3><p class="note" style="margin:2px 0 0">${r.b} · Tier ${r.t}${R.done[r.id]?' · <span class="ok">Researched</span>':isAvail(r)?' · Ready to research':''}</p></div><button class="sm" id="rclose" aria-label="Close">✕</button></div>
+   <div class="grid3" style="margin-top:10px"><div>${lbl('Research')}<div class="big num" style="font-size:24px">${r.c?money(r.c):'Free'}</div></div>
+    <div>${lbl('Purchase')}<div class="big num" style="font-size:24px">${r.buy?money(r.buy):'–'}</div></div>
+    <div>${lbl('Jail years')}<div class="big num" style="font-size:24px;${lock?'color:var(--red)':''}">${r.y||'–'}</div></div></div>
+   ${R.done[r.id]?'':`<p style="margin:10px 0 0">Path to this item: <b>${need.length} step${need.length>1?'s':''}, ${money(cost)}</b>${lock?` · <span style="color:var(--red)">needs ${r.y} jail years (you have ${+S.jail.years||0})</span>`:''}</p>`}
+   <p style="margin:10px 0 4px">${lbl('Requires')}</p><div class="chips">${p?link(p):'<span class="note" style="margin:0">Nothing, it starts a branch</span>'}${r.inf?'<span class="note" style="margin:0 0 0 6px">(link not confirmed)</span>':''}</div>
+   <p style="margin:10px 0 4px">${lbl('Unlocks')}</p><div class="chips">${ks.length?ks.map(link).join(''):'<span class="note" style="margin:0">Nothing</span>'}</div>
+   <div class="row" style="margin-top:12px">${R.done[r.id]?'<button class="warn" id="rundo">Unmark researched</button>':`<button class="go" id="rdo">Mark researched${need.length>1?` (+${need.length-1} before it)`:''}</button>`}
+    <button id="rplan">${R.plan[r.id]?'Remove from plan':'Add to plan'}</button></div>`}
+function researchView(){const R=S.res;
   return `<h2>Research</h2>
   <div class="card" id="rsum">${resSummary()}</div>
   <div class="card"><div class="row" style="justify-content:space-between">
-    <div class="row" id="rmode"><button class="sm" data-m="done" aria-pressed="${R.mode==='done'}">Tap marks researched</button><button class="sm" data-m="plan" aria-pressed="${R.mode==='plan'}">Tap adds to plan</button></div>
-    <div class="row"><button class="sm" id="rclrp">Clear plan</button><button class="sm warn" id="rwipe">New wipe</button></div></div>
-   <div class="chips" id="rbr" style="margin-top:10px">${['All',...BR].map(b=>`<button class="sm" data-b="${b}" aria-pressed="${R.branch===b}">${b}</button>`).join('')}</div>
-   <p class="note">Every Shipment you research adds its research cost to your wipe value, and the Jail years tab counts it automatically. Research resets each wipe: tap “New wipe” to clear it. Green = researched, gold outline = in your plan.</p></div>
-  <div id="rtree">${bs.map(b=>{const items=RES.filter(r=>r.b===b),done=items.filter(r=>R.done[r.id]).reduce((a,r)=>a+r.c,0);
-   return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${b}</h3><span class="note num" style="margin:0">${money(done)} researched</span></div>
-    ${[0,1,2,3].filter(t=>items.some(r=>r.t===t)).map(t=>`<div class="tier"><div class="tl">Tier ${t}</div><div class="tiles">${items.filter(r=>r.t===t).map(tile).join('')}</div></div>`).join('')}</div>`}).join('')}</div>
-  <p class="note">Costs and jail years from robrunwiki.com. Names with * were matched from internal game names, so check them in game. Prerequisite links aren’t included yet.</p>`}
-function researchBind(){const R=S.res;
-  $('rmode').onclick=e=>{const b=e.target.closest('button');if(b){R.mode=b.dataset.m;save();render()}};
-  $('rbr').onclick=e=>{const b=e.target.closest('button');if(b){R.branch=b.dataset.b;save();render()}};
-  $('rclrp').onclick=()=>{R.plan={};save();render()};
-  const w=$('rwipe');w.onclick=()=>{if(w.dataset.sure){R.done={};save();render()}else{w.dataset.sure=1;w.textContent='Tap again to clear research';setTimeout(()=>{if(w.isConnected){delete w.dataset.sure;w.textContent='New wipe'}},3000)}};
-  $('rtree').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;const id=b.dataset.id,set=R.mode==='done'?R.done:R.plan;
-   if(set[id])delete set[id];else set[id]=1;save();
-   b.classList.toggle('done',!!R.done[id]);b.classList.toggle('plan',!!R.plan[id]&&!R.done[id]);$('rsum').innerHTML=resSummary()}}
-
+   <div class="chips" id="rbr"><span class="note" style="margin:0 4px 0 0;align-self:center">Jump to</span>${BR.map(b=>`<button class="sm" data-b="${b}">${BLABEL[b]||b}</button>`).join('')}</div>
+   <div class="row"><button class="sm" id="zout" aria-label="Zoom out">−</button><button class="sm" id="zin" aria-label="Zoom in">+</button><button class="sm" id="rclrp">Clear plan</button><button class="sm warn" id="rwipe">New wipe</button></div></div>
+   <p class="note">Laid out like Larry’s laptop. <b>Click a box to mark it researched</b> (everything before it gets marked too); click again to unmark. Right-click it, or press and hold on a phone, for details and to add it to your plan. Green = researched, gold outline = ready to research, dark = needs the item before it first, gold fill = in your plan. Research resets each wipe, and every item you research adds its cost to your wipe value.</p></div>
+  <div class="card detail${R.sel?' pinned':''}" id="rdet">${detailHTML()}</div>
+  <div id="rtree" class="card treecard">${mapHTML()}</div>
+  <p class="note">Costs, prices, jail years and unlock links from ROB RUN Wiki (robrunwiki.com, game version 0.7.0). Dashed lines and names with * are our best guess, not confirmed.</p>`}
+function researchBind(){const R=S.res,rr=()=>{save();render()};
+  const jump=b=>{const t=MAP&&MAP.trees.find(x=>x.b===b),box=$('tbox');if(!t||!box)return;const z=+R.zoom||.7,ys=t.L.items.map(r=>MAP.P[r.id].y);
+   const cy=t.side<0?(Math.min(...ys)+MAP.sy)/2:(Math.max(...ys)+NH+MAP.sy)/2;box.scrollTo({left:t.cx*z-box.clientWidth/2,top:cy*z-box.clientHeight/2,behavior:'smooth'})};
+  $('rbr').onclick=e=>{const b=e.target.closest('button');if(b)jump(b.dataset.b)};
+  const bindBox=first=>{const box=$('tbox');if(!box)return;if(R.scroll){box.scrollLeft=R.scroll[0];box.scrollTop=R.scroll[1]}else if(first)requestAnimationFrame(()=>jump('Documents'));
+   box.onscroll=()=>{R.scroll=[box.scrollLeft,box.scrollTop]};
+   box.onpointerdown=e=>{if(e.pointerType==='mouse'&&!e.target.closest('.node')){DRAG={box,x:e.clientX,y:e.clientY,l:box.scrollLeft,t:box.scrollTop};box.style.cursor='grabbing'}
+    const n=e.target.closest('.node');if(n&&e.pointerType!=='mouse'){clearTimeout(HOLD.t);HOLD.fired=false;HOLD.t=setTimeout(()=>{HOLD.fired=true;select(n.dataset.id)},500)}};
+   box.onpointerup=box.onpointercancel=()=>clearTimeout(HOLD.t);box.onpointermove=e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)>3)clearTimeout(HOLD.t)};
+   box.oncontextmenu=e=>{const n=e.target.closest('.node');if(n){e.preventDefault();select(n.dataset.id)}};
+   box.onclick=e=>{const n=e.target.closest('.node');if(!n)return;if(HOLD.fired){HOLD.fired=false;return}toggleDone(n.dataset.id)}};
+  const redraw=()=>{save();$('rtree').innerHTML=mapHTML();bindBox(false);$('rsum').innerHTML=resSummary();if(R.sel){$('rdet').innerHTML=detailHTML();bindDet()}};
+  const toggleDone=id=>{const r=BYID[id];if(!r)return;if(R.done[id])[r,...desc(r)].forEach(x=>delete R.done[x.id]);else[r,...anc(r)].forEach(x=>R.done[x.id]=1);redraw()};
+  const zoomBy=d=>{const box=$('tbox'),z0=+R.zoom||.7,z1=Math.min(1.3,Math.max(.35,Math.round((z0+d)*100)/100));if(box){const cx=(box.scrollLeft+box.clientWidth/2)/z0,cy=(box.scrollTop+box.clientHeight/2)/z0;R.scroll=[cx*z1-box.clientWidth/2,cy*z1-box.clientHeight/2]}R.zoom=z1;rr()};$('zin').onclick=()=>zoomBy(.1);$('zout').onclick=()=>zoomBy(-.1);
+  $('rclrp').onclick=()=>{R.plan={};rr()};
+  const w=$('rwipe');w.onclick=()=>{if(w.dataset.sure){R.done={};rr()}else{w.dataset.sure=1;w.textContent='Tap again to clear research';setTimeout(()=>{if(w.isConnected){delete w.dataset.sure;w.textContent='New wipe'}},3000)}};
+  const refresh=()=>{save();$('rsum').innerHTML=resSummary();$('rdet').innerHTML=detailHTML();$('rdet').classList.toggle('pinned',!!R.sel);bindDet();
+   document.querySelectorAll('#rtree .node').forEach(el=>el.className=nodeCls(BYID[el.dataset.id]));
+   document.querySelectorAll('#rtree .ln').forEach(()=>{});};
+  const select=id=>{R.sel=id;refresh();const el=document.querySelector(`#rtree .node[data-id="${id}"]`);if(el)el.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})};
+  const bindDet=()=>{const r=BYID[R.sel];const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+   on('rclose',()=>{R.sel=null;refresh()});
+   document.querySelectorAll('#rdet [data-go]').forEach(b=>b.onclick=()=>select(b.dataset.go));
+   if(!r)return;
+   on('rdo',()=>{[r,...anc(r)].forEach(x=>R.done[x.id]=1);redraw()});
+   on('rundo',()=>{[r,...desc(r)].forEach(x=>delete R.done[x.id]);redraw()});
+   on('rplan',()=>{if(R.plan[r.id])delete R.plan[r.id];else R.plan[r.id]=1;redraw()})};
+  bindDet();bindBox(true)}
 
 /* ---------- desktop companion: auto roulette tracker ---------- */
 const isLocal=location.protocol==='http:'&&location.hostname==='127.0.0.1';
@@ -613,7 +706,7 @@ const cur=()=>{const h=location.hash.slice(1);return TOOLS.find(t=>t.id===(ALIAS
 function renderNav(){const c=cur();nav.innerHTML=TOOLS.map(t=>`<button class="tab" role="tab" data-id="${t.id}" aria-selected="${t===c}">${t.name}${t.dot&&t.dot()?'<span class="dot"></span>':''}</button>`).join('')}
 nav.onclick=e=>{const b=e.target.closest('.tab');if(b)location.hash=b.dataset.id};
 async function askNotify(){try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}render()}
-function render(){const t=cur();renderNav();main.innerHTML=t.view();t.bind();const n=$('notif');if(n)n.onclick=askNotify}
+function render(){const t=cur();renderNav();main.className='tab-'+t.id;main.innerHTML=t.view();t.bind();const n=$('notif');if(n)n.onclick=askNotify}
 addEventListener('hashchange',render);
 let lastW=innerWidth<=600;addEventListener('resize',()=>{const w=innerWidth<=600;if(w!==lastW){lastW=w;if(cur().id==='roulette')render()}});
 setInterval(()=>{timersTick();wipeTick();const t=cur();if(t.live)t.live();renderNav()},1000);
